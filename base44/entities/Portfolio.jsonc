@@ -1,41 +1,49 @@
 {
   "name": "Portfolio",
-  "type": "object",
   "properties": {
-    "name": {
+    "business_address": {
+      "type": "string"
+    },
+    "color": {
+      "default": "orange",
+      "type": "string"
+    },
+    "contact_email": {
+      "type": "string"
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "contact_phone": {
       "type": "string"
     },
     "description": {
       "type": "string"
     },
     "icon": {
-      "type": "string",
-      "default": "Layers"
-    },
-    "color": {
-      "type": "string",
-      "default": "orange"
-    },
-    "contact_name": {
+      "default": "Layers",
       "type": "string"
     },
-    "contact_email": {
+    "inside_sales_name": {
+      "description": "Inside salesperson who builds orders and sets up delivery for this portfolio",
       "type": "string"
     },
-    "contact_phone": {
-      "type": "string"
-    },
-    "business_address": {
+    "inside_sales_phone": {
+      "description": "Phone number orders are texted to",
       "type": "string"
     },
     "logo_url": {
-      "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
     }
   },
   "required": [
     "name"
   ],
+  "type": "object",
   "rls": {
     "create": {
       "created_by_id": "{{user.id}}"
