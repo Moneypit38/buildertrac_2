@@ -85,12 +85,12 @@ export default function OrderDialog({ open, onClose, project }) {
   const neededText = needed ? new Date(`${needed}T00:00`).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "";
   const message = [
     `Order for ${project.name}`,
-    address.trim() && `Deliver to: ${address.trim()}`,
-    neededText && `Needed by: ${neededText}`,
+    address.trim() ? `Deliver to: ${address.trim()}` : null,
+    neededText ? `Needed by: ${neededText}` : null,
     "",
     items.trim(),
-    me?.full_name ? `- ${me.full_name}` : "",
-  ].filter((l) => l !== false && l !== undefined).join("\n").trim();
+    me?.full_name ? `- ${me.full_name}` : null,
+  ].filter((l) => l !== null).join("\n").trim();
 
   const send = async () => {
     if (!items.trim()) return toast.error("Say or type what you need first");
