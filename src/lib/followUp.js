@@ -20,7 +20,7 @@ export function planFor(project, entries, now = Date.now()) {
   if (!project || project.follow_up_off || project.__token) return null;
   if (project.follow_up_snoozed_until && new Date(`${project.follow_up_snoozed_until}T23:59:59`).getTime() > now) return null;
 
-  const times = entries.filter((e) => e.project_id === project.id).map(when).filter((n) => !isNaN(n)).sort((a, b) => b - a);
+  const times = entries.filter((e) => e.project_id === project.id && !e.is_order).map(when).filter((n) => !isNaN(n)).sort((a, b) => b - a);
   const last = times.length ? times[0] : null;
   const created = new Date(project.created_date).getTime();
   if (isNaN(created)) return null;
