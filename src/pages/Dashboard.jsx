@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useClientAccess } from "../hooks/useClientAccess";
 import StatCards from "../components/StatCards";
 import ProjectCard from "../components/ProjectCard";
-import { HardHat, Layers, FolderPlus, Sparkles, UserPlus, Building2, CheckCircle2 } from "lucide-react";
+import { HardHat, Layers, FolderPlus, Sparkles, UserPlus, Building2, CheckCircle2, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUnreadDMs } from "@/hooks/useChatBadge";
 import FollowUpList from "@/components/FollowUpList";
@@ -82,6 +82,12 @@ export default function Dashboard() {
   const isNewUser = !allowedProjectIds && visibleProjects.length === 0;
   const sharedPortfolios = shared.filter(s => s.data.portfolio_name);
   const hasPortfolio = portfolios.length > 0;
+
+  // Home shows the 6 most recently updated portfolios; the section title links to the full list.
+  const PF_LIMIT = 6;
+  const shownPortfolios = [...visiblePortfolios].sort((a, b) => String(b.updated_date || "").localeCompare(String(a.updated_date || ""))).slice(0, PF_LIMIT);
+  const shownShared = sharedPortfolios.slice(0, Math.max(0, PF_LIMIT - shownPortfolios.length));
+  const totalPortfolios = visiblePortfolios.length + sharedPortfolios.length;
 
   if (accessLoading) return (
     <div className="flex items-center justify-center h-64">
@@ -207,11 +213,14 @@ export default function Dashboard() {
       {/* Portfolios */}
       {(visiblePortfolios.length > 0 || sharedPortfolios.length > 0) && (
         <motion.div {...fadeUp(0.2)}>
-          <h2 className="text-primary font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
-            <Layers className="w-4 h-4" /> Portfolios
+          <h2 className="mb-3">
+            <Link to="/portfolios" className="inline-flex items-center gap-2 min-h-[44px] -my-2 text-primary font-bold text-sm uppercase tracking-wider">
+              <Layers className="w-4 h-4" /> Portfolios{totalPortfolios > PF_LIMIT ? ` (${totalPortfolios})` : ""}
+              <span className="inline-flex items-center normal-case text-xs font-semibold text-muted-foreground">{totalPortfolios > PF_LIMIT ? "See all" : ""}<ChevronRight className="w-4 h-4" /></span>
+            </Link>
           </h2>
           <div className="grid grid-cols-2 gap-2">
-            {visiblePortfolios.map((pf, i) => {
+            {shownPortfolios.map((pf, i) => {
               const pfProjects = visibleProjects.filter(p => p.portfolio === pf.name);
               const pfProjectIds = new Set(pfProjects.map(p => p.id));
               const pfHasNewPhotos = visiblePhotos.some(ph => {
@@ -247,7 +256,7 @@ export default function Dashboard() {
                 </motion.div>
               );
             })}
-            {sharedPortfolios.map(({ job, data }) => {
+            {shownShared.map(({ job, data }) => {
               const pfProjects = data.projects || [];
               const cover = pfProjects.flatMap(p => p.photos || []).find(ph => ph.photo_url)?.photo_url || data.portfolio_style?.logo_url;
               return (
