@@ -27,7 +27,7 @@ import AssignPortfolioDialog from "../components/AssignPortfolioDialog";
 // ── Create / Edit Portfolio Dialog ──────────────────────────────────────────
 function PortfolioFormDialog({ open, onClose, portfolio }) {
   const isEdit = !!portfolio;
-  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "" });
+  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "" });
   const [logoSearching, setLogoSearching] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
   const qc = useQueryClient();
@@ -159,6 +159,14 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
               <div><Label>Business Address</Label><Input value={form.business_address} onChange={e => setForm(f => ({ ...f, business_address: e.target.value }))} placeholder="123 Main St, Los Angeles, CA" /></div>
               <div><Label>Email</Label><Input type="email" value={form.contact_email} onChange={e => setForm(f => ({ ...f, contact_email: e.target.value }))} placeholder="jane@company.com" /></div>
               <div><Label>Phone</Label><Input type="tel" value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} placeholder="(555) 123-4567" /></div>
+            </div>
+          </div>
+          <div className="border-t border-border pt-3">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Inside Sales</p>
+            <p className="text-[11px] text-muted-foreground mb-3">Who builds orders and sets up delivery for this portfolio. The Order button on a job texts them.</p>
+            <div className="space-y-3">
+              <div><Label>Name</Label><Input value={form.inside_sales_name} onChange={e => setForm(f => ({ ...f, inside_sales_name: e.target.value }))} placeholder="Mike at the lumber yard" /></div>
+              <div><Label>Mobile number</Label><Input type="tel" value={form.inside_sales_phone} onChange={e => setForm(f => ({ ...f, inside_sales_phone: e.target.value }))} placeholder="(555) 123-4567" /></div>
             </div>
           </div>
           <div>
