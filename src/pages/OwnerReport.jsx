@@ -40,6 +40,7 @@ export default function OwnerReport() {
     const today = new Date().toLocaleDateString("en-CA");
     const lastContact = {};
     for (const e of entries) {
+      if (e.is_order) continue; // orders to inside sales aren't client contact
       const t = new Date(e.occurred_at || e.created_date).getTime();
       if (!isNaN(t) && (!lastContact[e.project_id] || t > lastContact[e.project_id])) lastContact[e.project_id] = t;
     }
