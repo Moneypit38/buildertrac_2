@@ -11,6 +11,11 @@
       "description": "Task created from this entry's follow-up, if any",
       "type": "string"
     },
+    "is_order": {
+      "default": false,
+      "description": "A material order texted to inside sales. Not a client contact, so it doesn't reset follow-up reminders.",
+      "type": "boolean"
+    },
     "occurred_at": {
       "description": "When it happened, local date and time like 2026-11-27T14:30",
       "type": "string"
@@ -51,6 +56,7 @@
     "project_id",
     "summary"
   ],
+  "type": "object",
   "rls": {
     "create": {
       "created_by_id": "{{user.id}}"
@@ -85,6 +91,5 @@
         }
       ]
     }
-  },
-  "type": "object"
+  }
 }
