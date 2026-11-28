@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import DateInput from "@/components/DateInput";
-import { Mic, Sparkles, Loader2, Send } from "lucide-react";
+import { Mic, Sparkles, Loader2, Send, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { nowParts } from "@/lib/logTypes";
 
@@ -32,9 +32,17 @@ export default function OrderDialog({ open, onClose, project }) {
   const [savingRep, setSavingRep] = useState(false);
   const recRef = useRef(null);
 
+  // Recipient: the portfolio's inside salesperson, unless changed for this one order.
+  const [override, setOverride] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [ovName, setOvName] = useState("");
+  const [ovPhone, setOvPhone] = useState("");
+  const toName = override ? override.name : salesName;
+  const toPhone = override ? override.phone : salesPhone;
+
   useEffect(() => {
     if (!open) return;
-    setItems(""); setNeeded(""); setAddress(project.address || ""); setRepName(""); setRepPhone("");
+    setItems(""); setNeeded(""); setAddress(project.address || ""); setRepName(""); setRepPhone(""); setOverride(null); setEditing(false);
   }, [open, project.id, project.address]);
   useEffect(() => () => { try { recRef.current?.stop(); } catch { /* ignore */ } }, []);
 
@@ -82,6 +90,29 @@ export default function OrderDialog({ open, onClose, project }) {
     setSavingRep(false);
   };
 
+  const startEdit = () => { setOvName(toName); setOvPhone(toPhone); setEditing(true); };
+  const validRecipient = () => {
+    if (!ovName.trim() || digits(ovPhone).length < 7) { toast.error("Add a name and a mobile number"); return false; }
+    return true;
+  };
+  const useOnce = () => {
+    if (!validRecipient()) return;
+    setOverride({ name: ovName.trim(), phone: ovPhone.trim() });
+    setEditing(false);
+  };
+  const saveDefault = async () => {
+    if (!validRecipient()) return;
+    setSavingRep(true);
+    try {
+      await base44.entities.Portfolio.update(portfolio.id, { inside_sales_name: ovName.trim(), inside_sales_phone: ovPhone.trim() });
+      qc.invalidateQueries({ queryKey: ["portfolios"] });
+      setOverride(null);
+      setEditing(false);
+      toast.success("Saved as the new default");
+    } catch { toast.error("Couldn't save. Please try again."); }
+    setSavingRep(false);
+  };
+
   const neededText = needed ? new Date(`${needed}T00:00`).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "";
   const message = [
     `Order for ${project.name}`,
@@ -97,13 +128,13 @@ export default function OrderDialog({ open, onClose, project }) {
     try {
       const n = nowParts();
       await base44.entities.LogEntry.create({
-        project_id: project.id, type: "Text/Email", with_whom: salesName, is_order: true, share_with_customer: false,
-        summary: `Order text to ${salesName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
+        project_id: project.id, type: "Text/Email", with_whom: toName, is_order: true, share_with_customer: false,
+        summary: `Order text to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
         author_name: me?.full_name || "", author_email: me?.email || "",
       });
       qc.invalidateQueries({ queryKey: ["logs"] });
     } catch { /* still open Messages */ }
-    window.location.href = `sms:${digits(salesPhone)}?&body=${encodeURIComponent(message)}`;
+    window.location.href = `sms:${digits(toPhone)}?&body=${encodeURIComponent(message)}`;
     onClose();
   };
 
@@ -123,7 +154,24 @@ export default function OrderDialog({ open, onClose, project }) {
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">To: <span className="font-semibold text-foreground">{salesName || "Inside sales"}</span> · {salesPhone}</p>
+            {editing ? (
+              <div className="rounded-lg border border-border p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Send this order to</p>
+                <Input className="h-11" placeholder="Name" value={ovName} onChange={(e) => setOvName(e.target.value)} />
+                <Input className="h-11" type="tel" placeholder="Mobile number" value={ovPhone} onChange={(e) => setOvPhone(e.target.value)} />
+                <div className="grid grid-cols-2 gap-2">
+                  <Button className="h-11" onClick={useOnce}>Use for this order</Button>
+                  <Button variant="outline" className="h-11" onClick={saveDefault} disabled={savingRep}>{savingRep ? "Saving..." : "Save as default"}</Button>
+                </div>
+                <button type="button" onClick={() => setEditing(false)} className="w-full text-xs text-muted-foreground min-h-[36px]">Cancel</button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <p className="flex-1 min-w-0 text-xs text-muted-foreground truncate">To: <span className="font-semibold text-foreground">{toName || "Inside sales"}</span> · {toPhone}{override ? " (this order only)" : ""}</p>
+                {override && <button type="button" onClick={() => setOverride(null)} className="text-xs text-primary font-semibold min-h-[44px] px-1">Reset</button>}
+                <button type="button" onClick={startEdit} className="inline-flex items-center gap-1 text-xs text-primary font-semibold min-h-[44px] px-2 rounded-xl active:bg-accent"><Pencil className="w-3.5 h-3.5" /> Change</button>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Textarea rows={5} className="text-sm" value={items} onChange={(e) => setItems(e.target.value)}
@@ -152,7 +200,7 @@ export default function OrderDialog({ open, onClose, project }) {
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <Button variant="outline" className="h-11" onClick={onClose}>Cancel</Button>
-              <Button className="h-11 gap-1.5" onClick={send} disabled={!items.trim()}><Send className="w-4 h-4" /> Text {salesName ? salesName.split(" ")[0] : "sales"}</Button>
+              <Button className="h-11 gap-1.5" onClick={send} disabled={!items.trim()}><Send className="w-4 h-4" /> Text {toName ? toName.split(" ")[0] : "sales"}</Button>
             </div>
             <p className="text-[11px] text-muted-foreground text-center">Opens your Messages app with this ready to send. You tap Send there.</p>
           </div>
