@@ -12,7 +12,7 @@ import UploadPhotoDialog from "../components/UploadPhotoDialog";
 import CreateProjectDialog from "../components/CreateProjectDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, UserPlus } from "lucide-react";
+import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, UserPlus, ShoppingCart } from "lucide-react";
 
 import { toast } from "sonner";
 import { deleteProjectCascade, deleteWarning } from "@/lib/projectCleanup";
@@ -27,6 +27,8 @@ import { formatWhen } from "@/lib/logTypes";
 import ProjectPhotoStrip from "../components/ProjectPhotoStrip";
 import FollowUpBadge from "../components/FollowUpBadge";
 import FollowUpDone from "../components/FollowUpDone";
+import OrderDialog from "../components/OrderDialog";
+import { useClientAccess } from "../hooks/useClientAccess";
 
 export default function ProjectDetail() {
   const { projectId } = useParams();
@@ -65,6 +67,8 @@ export default function ProjectDetail() {
   const [showEditProject, setShowEditProject] = useState(false);
   const [activeTab, setActiveTab] = useState(tabParam === "appointments" ? "log" : (tabParam || "tasks"));
   const [showLog, setShowLog] = useState(false);
+  const [showOrder, setShowOrder] = useState(false);
+  const { isClientOnly } = useClientAccess();
   const tabsRef = useRef(null);
   const openHistory = () => {
     setActiveTab("log");
@@ -127,6 +131,11 @@ export default function ProjectDetail() {
               <History className="w-4 h-4" /> History{logEntries.length > 0 ? ` (${logEntries.length})` : ""}
             </Button>
           </div>
+          {!isClientOnly && (
+            <Button variant="outline" className="w-full h-12 gap-2 text-sm font-semibold mt-2" onClick={() => setShowOrder(true)}>
+              <ShoppingCart className="w-4 h-4" /> Order materials
+            </Button>
+          )}
           <button type="button" onClick={openHistory} className="w-full text-left mt-1.5 min-h-[32px] text-xs text-muted-foreground truncate">
             {lastLog
               ? `Last: ${lastLog.type}${lastLog.with_whom ? ` with ${lastLog.with_whom}` : ""}, ${formatWhen(lastLog.occurred_at, lastLog.created_date)}`
@@ -216,6 +225,7 @@ export default function ProjectDetail() {
         </TabsContent>
       </Tabs>
 
+      {showOrder && <OrderDialog open={showOrder} onClose={() => setShowOrder(false)} project={project} />}
       {showLog && <LogEntryDialog open={showLog} onClose={() => setShowLog(false)} projectId={projectId} />}
       {showTaskDialog && <CreateTaskDialog open={showTaskDialog} onClose={() => setShowTaskDialog(false)} projectId={projectId} task={editTask} />}
       {showDocDialog && <UploadDocDialog open={showDocDialog} onClose={() => setShowDocDialog(false)} projectId={projectId} doc={editDoc} />}
