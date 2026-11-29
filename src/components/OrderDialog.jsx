@@ -150,7 +150,8 @@ export default function OrderDialog({ open, onClose, project }) {
         summary: `${mode === "email" ? "Email" : "Text"} to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
         author_name: me?.full_name || "", author_email: me?.email || "",
       });
-      sent = `${message}\n\nTap to confirm you got this: ${ackUrl(ackToken)}`;
+      const url = ackUrl(ackToken);
+      sent = `${message}\n\nTap to confirm you got this: ${url}\n\n(Link won't open? Copy and paste into your browser: ${url.replace(/^https?:\/\//, "")})`;
       qc.invalidateQueries({ queryKey: ["logs"] });
     } catch { /* still open the app, just without a confirm link */ }
     if (mode === "email") {
