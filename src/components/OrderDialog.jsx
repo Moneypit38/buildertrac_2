@@ -9,6 +9,7 @@ import DateInput from "@/components/DateInput";
 import { Mic, Sparkles, Loader2, Send, Pencil, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { nowParts } from "@/lib/logTypes";
+import FastTrac from "@/components/FastTrac";
 
 const digits = (s) => String(s || "").replace(/[^0-9+]/g, "");
 const phoneOk = (s) => digits(s).length >= 7;
@@ -129,7 +130,7 @@ export default function OrderDialog({ open, onClose, project }) {
 
   const neededText = needed ? new Date(`${needed}T00:00`).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "";
   const message = [
-    `Order for ${project.name}`,
+    `Re: ${project.name}`,
     address.trim() ? `Deliver to: ${address.trim()}` : null,
     neededText ? `Needed by: ${neededText}` : null,
     "",
@@ -143,13 +144,13 @@ export default function OrderDialog({ open, onClose, project }) {
       const n = nowParts();
       await base44.entities.LogEntry.create({
         project_id: project.id, type: "Text/Email", with_whom: toName, is_order: true, share_with_customer: false,
-        summary: `Order ${mode === "email" ? "email" : "text"} to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
+        summary: `${mode === "email" ? "Email" : "Text"} to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
         author_name: me?.full_name || "", author_email: me?.email || "",
       });
       qc.invalidateQueries({ queryKey: ["logs"] });
     } catch { /* still open the app */ }
     if (mode === "email") {
-      window.location.href = `mailto:${toEmail.trim()}?subject=${encodeURIComponent(`Order for ${project.name}`)}&body=${encodeURIComponent(message)}`;
+      window.location.href = `mailto:${toEmail.trim()}?subject=${encodeURIComponent(`Re: ${project.name}`)}&body=${encodeURIComponent(message)}`;
     } else {
       window.location.href = `sms:${digits(toPhone)}?&body=${encodeURIComponent(message)}`;
     }
@@ -171,11 +172,11 @@ export default function OrderDialog({ open, onClose, project }) {
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-sm w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>Order materials</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle><FastTrac className="text-xl" /></DialogTitle></DialogHeader>
 
         {!source ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Who takes orders for <span className="font-semibold text-foreground">{project.name}</span>? Add a mobile number, an email, or both.</p>
+            <p className="text-sm text-muted-foreground">Who is your inside person for <span className="font-semibold text-foreground">{project.name}</span>? Orders and messages go to them. Add a mobile number, an email, or both.</p>
             {form}
             <Button className="w-full h-11" onClick={() => saveTo("job")} disabled={saving}>{saving ? "Saving..." : "Save for this job"}</Button>
             {portfolio && (
@@ -211,7 +212,7 @@ export default function OrderDialog({ open, onClose, project }) {
 
             <div className="space-y-2">
               <Textarea rows={5} className="text-sm" value={items} onChange={(e) => setItems(e.target.value)}
-                placeholder="Say or type the order. Example: twenty sheets of half inch drywall and four boxes of screws. (Tap the microphone on your keyboard to dictate.)" />
+                placeholder="What do you need? Say or type it. Example: twenty sheets of half inch drywall and four boxes of screws, delivered Tuesday. (Tap the microphone on your keyboard to dictate.)" />
               <div className="flex gap-2">
                 {SR && (
                   <Button type="button" variant={listening ? "default" : "outline"} className="flex-1 h-11 gap-1.5" onClick={toggleMic}>
