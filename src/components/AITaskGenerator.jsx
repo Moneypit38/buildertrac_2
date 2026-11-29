@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Plus, Loader2, CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AutoTrac } from "@/components/FastTrac";
-import { toast } from "sonner";
 import { celebrate } from "@/lib/celebrate";
 
 export default function AITaskGenerator({ projectId, projectName }) {
