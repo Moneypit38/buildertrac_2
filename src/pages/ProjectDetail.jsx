@@ -28,7 +28,7 @@ import ProjectPhotoStrip from "../components/ProjectPhotoStrip";
 import FollowUpBadge from "../components/FollowUpBadge";
 import FollowUpDone from "../components/FollowUpDone";
 import OrderDialog from "../components/OrderDialog";
-import FastTrac, { SpeedLines } from "../components/FastTrac";
+import FastTrac from "../components/FastTrac";
 import { useClientAccess } from "../hooks/useClientAccess";
 
 export default function ProjectDetail() {
@@ -134,7 +134,7 @@ export default function ProjectDetail() {
           </div>
           {!isClientOnly && (
             <Button variant="outline" className="w-full h-14 flex-col gap-0 mt-2" onClick={() => setShowOrder(true)}>
-              <span className="inline-flex items-center gap-1.5 text-base"><SpeedLines className="shrink-0" /><FastTrac /></span>
+              <FastTrac className="text-lg" />
               <span className="text-[11px] font-normal text-muted-foreground">Order or message your inside person</span>
             </Button>
           )}

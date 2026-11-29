@@ -1,22 +1,24 @@
-// Three horizontal speed lines, like motion trails behind the wordmark.
-export function SpeedLines({ className = "" }) {
-  return (
-    <svg viewBox="0 0 22 14" width="22" height="14" aria-hidden="true" className={className} fill="none" stroke="#F5A623" strokeWidth="2.4" strokeLinecap="round">
-      <line x1="7" y1="2" x2="21" y2="2" />
-      <line x1="2" y1="7" x2="21" y2="7" />
-      <line x1="10" y1="12" x2="21" y2="12" />
-    </svg>
-  );
-}
-
-// "FAST Trac" wordmark: one bold, slanted style throughout. FAST is all caps; Trac keeps the amber T from the BuilderTrac logo.
+// "FASTRAC" wordmark: one bold slanted word sharing a big amber T, with a tapered amber swoosh that starts under the T.
 export default function FastTrac({ className = "" }) {
   return (
-    <span
-      className={`inline-block italic font-black tracking-wider font-display ${className}`}
-      style={{ transform: "skewX(-10deg)" }}
-    >
-      FAST <span style={{ color: "#F5A623" }}>T</span>rac
+    <span className={`relative inline-block pb-2 ${className}`} style={{ fontFamily: "'Archivo', Inter, sans-serif" }}>
+      <span
+        className="inline-flex items-baseline italic font-black tracking-[0.03em] leading-none"
+        style={{ transform: "skewX(-12deg)", fontWeight: 900 }}
+      >
+        <span>FAS</span>
+        <span style={{ color: "#F5A623", fontSize: "1.4em", margin: "0 -0.02em" }}>T</span>
+        <span>RAC</span>
+      </span>
+      <svg
+        viewBox="0 0 130 8"
+        aria-hidden="true"
+        className="absolute right-0 bottom-0"
+        style={{ width: "5.6em", height: "0.35em" }}
+        preserveAspectRatio="none"
+      >
+        <polygon points="0,7.5 128,0.5 128,3.5 0,7.5" fill="#F5A623" />
+      </svg>
     </span>
   );
 }
