@@ -55,7 +55,7 @@ export default function Layout() {
   const chatBadge = useChatBadge();
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const queryClient = useQueryClient();
-  const { refreshing, touchHandlers } = usePullToRefresh(() => queryClient.invalidateQueries());
+  const { refreshing, ready, touchHandlers } = usePullToRefresh(() => queryClient.invalidateQueries());
   const [lastViewedTimes, setLastViewedTimes] = useState({
     docs: getLastViewed("docs"),
     photos: getLastViewed("photos"),
@@ -143,6 +143,9 @@ export default function Layout() {
       {/* Main content */}
       <main className="flex-1 overflow-y-auto" style={{ paddingBottom: "calc(4rem + env(safe-area-inset-bottom))" }} {...touchHandlers}>
         {/* Pull-to-refresh indicator */}
+        {ready && !refreshing && (
+          <div className="flex justify-center py-3 text-xs font-semibold text-primary">Release to refresh</div>
+        )}
         {refreshing && (
           <div className="flex justify-center py-3">
             <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
