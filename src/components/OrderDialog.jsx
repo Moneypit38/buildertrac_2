@@ -142,7 +142,7 @@ export default function OrderDialog({ open, onClose, project }) {
   const send = async (mode) => {
     if (!items.trim()) return toast.error("Say or type what you need first");
     const ackToken = newAckToken();
-    const sent = `${message}\n\nTap to confirm you got this: ${ackUrl(ackToken)}`;
+    let sent = message;
     try {
       const n = nowParts();
       await base44.entities.LogEntry.create({
@@ -150,8 +150,9 @@ export default function OrderDialog({ open, onClose, project }) {
         summary: `${mode === "email" ? "Email" : "Text"} to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
         author_name: me?.full_name || "", author_email: me?.email || "",
       });
+      sent = `${message}\n\nTap to confirm you got this: ${ackUrl(ackToken)}`;
       qc.invalidateQueries({ queryKey: ["logs"] });
-    } catch { /* still open the app */ }
+    } catch { /* still open the app, just without a confirm link */ }
     if (mode === "email") {
       window.location.href = `mailto:${toEmail.trim()}?subject=${encodeURIComponent(`Re: ${project.name}`)}&body=${encodeURIComponent(sent)}`;
     } else {
