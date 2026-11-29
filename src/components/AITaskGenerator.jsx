@@ -55,7 +55,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
         variant="outline"
         onClick={() => setOpen(true)}
         aria-label="Build my task list with AI"
-        className="group h-12 w-full gap-1.5 px-3 rounded-lg border-2 border-[#F5A623] bg-[#2C2C2A] text-white hover:bg-[#3a3a37] hover:text-white"
+        className="group h-12 w-full gap-1.5 px-3 border-2 border-[#F5A623] bg-[#2C2C2A] text-white hover:bg-[#3a3a37] hover:text-white"
       >
         <Sparkles className="w-3.5 h-3.5 text-[#F5A623]" />
         <AutoTrac className="text-[15px]" />
