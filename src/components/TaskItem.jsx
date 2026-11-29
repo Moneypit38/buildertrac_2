@@ -89,8 +89,8 @@ export default function TaskItem({ task, onExpand, expanded, onEdit }) {
           onClick={() => toggle.mutate()}
           style={{
             ...tapStyle,
-            width: 64,
-            minHeight: 64,
+            width: 52,
+            minHeight: 56,
             flexShrink: 0,
             display: "flex",
             alignItems: "center",
@@ -170,7 +170,7 @@ export default function TaskItem({ task, onExpand, expanded, onEdit }) {
         </div>
 
         {/* Body */}
-        <div style={{ flex: 1, minWidth: 0, padding: "12px 4px 12px 0" }}>
+        <div style={{ flex: 1, minWidth: 0, padding: "10px 2px 10px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <p style={{
               fontSize: 14, fontWeight: 500, lineHeight: 1.35, margin: 0,
@@ -183,17 +183,30 @@ export default function TaskItem({ task, onExpand, expanded, onEdit }) {
               <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#f97316", flexShrink: 0 }} />
             )}
           </div>
-          {task.due_date && (
-            <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 4 }}>
-              <Calendar size={11} color={isOverdue ? "#fb923c" : "hsl(var(--muted-foreground))"} />
-              <span style={{ fontSize: 11, color: isOverdue ? "#fb923c" : "hsl(var(--muted-foreground))", fontWeight: isOverdue ? 600 : 400 }}>
-                {task.due_date}{isOverdue ? " · Overdue" : ""}
+          {/* One compact line: due date, who, and the tap-to-change priority tag */}
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 10px", marginTop: 4 }}>
+            {task.due_date && (
+              <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <Calendar size={11} color={isOverdue ? "#fb923c" : "hsl(var(--muted-foreground))"} />
+                <span style={{ fontSize: 11, color: isOverdue ? "#fb923c" : "hsl(var(--muted-foreground))", fontWeight: isOverdue ? 600 : 400 }}>
+                  {task.due_date}{isOverdue ? " · Overdue" : ""}
+                </span>
+              </div>
+            )}
+            {task.assigned_to && (
+              <span style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }}>{task.assigned_to}</span>
+            )}
+            {/* Plain div, no Radix. The padding makes the small tag an easy tap without making the row taller. */}
+            <div
+              onClick={(e) => { e.stopPropagation(); cyclePriority.mutate(); }}
+              style={{ ...tapStyle, padding: "7px 6px", margin: "-7px -6px" }}
+              aria-label={`Priority ${currentPriority}. Tap to change.`}
+            >
+              <span style={{ display: "block", backgroundColor: pCfg.bg, color: pCfg.text, fontSize: 10, fontWeight: 700, borderRadius: 10, padding: "2px 8px", lineHeight: 1.3 }}>
+                {cyclePriority.isPending ? "..." : pCfg.label}
               </span>
             </div>
-          )}
-          {task.assigned_to && (
-            <p style={{ fontSize: 11, color: "hsl(var(--muted-foreground))", margin: "2px 0 0" }}>{task.assigned_to}</p>
-          )}
+          </div>
           {showActions && (
             <div style={{ display: "flex", gap: 8, marginTop: 10 }} onClick={(e) => e.stopPropagation()}>
               {onEdit && (
@@ -231,38 +244,21 @@ export default function TaskItem({ task, onExpand, expanded, onEdit }) {
         </div>
 
         {/* Right controls — completely isolated from Radix */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, padding: "10px 10px 10px 4px", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", padding: "0 6px 0 0", flexShrink: 0 }}>
 
-          {/* Priority — plain div, no Radix anywhere near it */}
-          <div
-            onClick={(e) => { e.stopPropagation(); cyclePriority.mutate(); }}
-            style={{
-              ...tapStyle,
-              backgroundColor: pCfg.bg,
-              color: pCfg.text,
-              fontSize: 10, fontWeight: 700,
-              borderRadius: 12,
-              minWidth: 52, minHeight: 36,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              padding: "0 8px",
-            }}
-          >
-            {cyclePriority.isPending ? "..." : pCfg.label}
-          </div>
-
-          {/* Edit / Expand / Delete row */}
+          {/* Expand / More row */}
           <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
             {onExpand && (
               <div
                 onClick={(e) => { e.stopPropagation(); onExpand(); }}
-                style={{ ...tapStyle, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", transform: expanded ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}
+                style={{ ...tapStyle, width: 38, height: 44, display: "flex", alignItems: "center", justifyContent: "center", transform: expanded ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}
               >
                 <ChevronDown size={18} color="hsl(var(--muted-foreground))" />
               </div>
             )}
             <div
               onClick={(e) => { e.stopPropagation(); setShowActions((v) => !v); }}
-              style={{ ...tapStyle, width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 12, background: showActions ? "hsl(var(--accent))" : "transparent" }}
+              style={{ ...tapStyle, width: 38, height: 44, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 12, background: showActions ? "hsl(var(--accent))" : "transparent" }}
               aria-label="More actions"
             >
               <MoreHorizontal size={20} color="hsl(var(--muted-foreground))" />
