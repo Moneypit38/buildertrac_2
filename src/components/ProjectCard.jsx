@@ -90,7 +90,7 @@ export default function ProjectCard({ project, showPortfolio = true, allTasks, a
             <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" role="img" aria-label="New messages or photos" />
           )}
           {hasUnseenOverdue && (
-            <span className="ml-auto text-[11px] font-semibold text-orange-400 shrink-0">{overdueCount} overdue</span>
+            <span className="ml-auto text-[11px] font-semibold text-orange-600 dark:text-orange-400 shrink-0">{overdueCount} overdue</span>
           )}
         </div>
         {project.address && (
