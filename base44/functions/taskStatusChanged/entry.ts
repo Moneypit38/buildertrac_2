@@ -8,13 +8,13 @@ Deno.serve(async (req) => {
     if (!secret) {
       return Response.json({ error: 'Server misconfiguration: AUTOMATION_SECRET not set' }, { status: 500 });
     }
-    const authHeader = req.headers.get('x-automation-secret');
-    if (authHeader !== secret) {
+    const base44 = createClientFromRequest(req);
+    const body = await req.json().catch(() => ({}));
+    // The workflow runner cannot set headers, so it passes the shared secret in the body.
+    const given = req.headers.get('x-automation-secret') ?? body?.automation_secret;
+    if (given !== secret) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    const base44 = createClientFromRequest(req);
-    const body = await req.json();
 
     const { data: task, old_data: oldTask } = body;
 
