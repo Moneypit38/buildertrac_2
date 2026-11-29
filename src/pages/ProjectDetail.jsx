@@ -12,7 +12,7 @@ import UploadPhotoDialog from "../components/UploadPhotoDialog";
 import CreateProjectDialog from "../components/CreateProjectDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History } from "lucide-react";
+import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, Zap } from "lucide-react";
 
 import { toast } from "sonner";
 import { deleteProjectCascade, deleteWarning } from "@/lib/projectCleanup";
@@ -136,9 +136,9 @@ export default function ProjectDetail() {
             </Button>
           </div>
           {!isClientOnly && (
-            <Button variant="outline" className="group w-full min-h-[56px] h-auto py-1.5 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
-              <FastTrac className="text-[17px]" />
-              <span className="text-[11px] font-normal text-muted-foreground">Ask. Order. Done.</span>
+            <Button variant="outline" aria-label="FASTRAC: quick order to support" className="group w-full h-12 gap-1.5 px-3 mt-2 border-2 border-[#F5A623] bg-[#2C2C2A] text-white hover:bg-[#3a3a37] hover:text-white" onClick={() => setShowOrder(true)}>
+              <Zap className="w-3.5 h-3.5 text-[#F5A623]" />
+              <FastTrac className="text-[15px]" />
             </Button>
           )}
           <button type="button" onClick={openHistory} className="w-full text-left mt-1.5 min-h-[32px] text-xs text-muted-foreground truncate">
