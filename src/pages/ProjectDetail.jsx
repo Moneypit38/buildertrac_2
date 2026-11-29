@@ -123,23 +123,24 @@ export default function ProjectDetail() {
           </div>
         </div>
         <div className="mt-3">
-          <Button className="w-full h-12 gap-2 text-sm font-semibold" onClick={() => setShowLog(true)}>
-            <NotebookPen className="w-4 h-4" /> Log a call or meeting
-          </Button>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <Button className="h-12 gap-2 text-sm font-semibold" onClick={() => setShowLog(true)}>
+              <NotebookPen className="w-4 h-4" /> Log a call or meeting
+            </Button>
+            <Button variant={activeTab === "log" ? "default" : "outline"} className="h-12 gap-2 text-sm font-semibold px-4" onClick={openHistory}>
+              <History className="w-4 h-4" /> History{logEntries.length > 0 ? ` (${logEntries.length})` : ""}
+            </Button>
+          </div>
           {!isClientOnly && (
             <Button variant="outline" className="group w-full h-14 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
               <FastTrac className="text-[17px]" />
               <span className="text-[11px] font-normal text-muted-foreground">Ask. Order. Done.</span>
             </Button>
           )}
-          <button type="button" onClick={openHistory} className={`w-full flex items-center gap-2 mt-1.5 min-h-[40px] text-xs ${activeTab === "log" ? "text-primary font-semibold" : "text-muted-foreground"}`}>
-            <History className="w-3.5 h-3.5 shrink-0" />
-            <span className="flex-1 text-left truncate">
-              {lastLog
-                ? `Last: ${lastLog.type}${lastLog.with_whom ? ` with ${lastLog.with_whom}` : ""}, ${formatWhen(lastLog.occurred_at, lastLog.created_date)}`
-                : "Nothing logged yet"}
-            </span>
-            {logEntries.length > 0 && <span className="shrink-0 font-semibold">History ({logEntries.length}) ›</span>}
+          <button type="button" onClick={openHistory} className="w-full text-left mt-1.5 min-h-[32px] text-xs text-muted-foreground truncate">
+            {lastLog
+              ? `Last: ${lastLog.type}${lastLog.with_whom ? ` with ${lastLog.with_whom}` : ""}, ${formatWhen(lastLog.occurred_at, lastLog.created_date)}`
+              : "Nothing logged yet"}
           </button>
           <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden"><FollowUpBadge project={project} /><FollowUpDone project={project} /></div>
         </div>
