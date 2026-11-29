@@ -29,6 +29,18 @@
       "format": "uri",
       "type": "string"
     },
+    "inside_sales_email": {
+      "description": "Email address orders for this job can be sent to",
+      "type": "string"
+    },
+    "inside_sales_name": {
+      "description": "Inside salesperson for this job. Blank means use the portfolio's.",
+      "type": "string"
+    },
+    "inside_sales_phone": {
+      "description": "Phone number orders for this job are texted to",
+      "type": "string"
+    },
     "name": {
       "type": "string"
     },
