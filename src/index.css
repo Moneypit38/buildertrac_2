@@ -107,3 +107,13 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
+
+/* Brand swoosh motion for the FASTRAC and AUTOTRAC wordmarks */
+@keyframes swoosh-out { 0% { transform: scaleX(0.15); opacity: 0.6; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes swoosh-sweep { 0%, 100% { transform: scaleX(0.2); } 50% { transform: scaleX(1); } }
+.tt-swoosh { transform-origin: right center; }
+.group:active .tt-swoosh { animation: swoosh-out 0.35s ease-out; }
+.tt-swoosh-busy { animation: swoosh-sweep 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .group:active .tt-swoosh, .tt-swoosh-busy { animation: none; }
+}

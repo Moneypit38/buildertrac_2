@@ -1,5 +1,5 @@
 // Shared wordmark: one bold slanted word sharing a big amber T, with a tapered amber swoosh that starts under the T.
-function Wordmark({ before, after, className = "", swoosh = true }) {
+function Wordmark({ before, after, className = "", swoosh = true, busy = false }) {
   return (
     <span className={`relative inline-block ${swoosh ? "pb-2" : ""} ${className}`} style={{ fontFamily: "'Archivo', Inter, sans-serif" }}>
       <span
@@ -14,7 +14,7 @@ function Wordmark({ before, after, className = "", swoosh = true }) {
         <svg
           viewBox="0 0 130 8"
           aria-hidden="true"
-          className="absolute right-0 bottom-0"
+          className={`tt-swoosh absolute right-0 bottom-0 ${busy ? "tt-swoosh-busy" : ""}`}
           style={{ width: "5.6em", height: "0.35em" }}
           preserveAspectRatio="none"
         >
@@ -26,11 +26,11 @@ function Wordmark({ before, after, className = "", swoosh = true }) {
 }
 
 // "FASTRAC": quick order to support.
-export default function FastTrac({ className = "" }) {
-  return <Wordmark before="FAS" after="RAC" className={className} />;
+export default function FastTrac({ className = "", busy = false }) {
+  return <Wordmark before="FAS" after="RAC" className={className} busy={busy} />;
 }
 
 // "AUTOTRAC": AI task generator.
-export function AutoTrac({ className = "" }) {
-  return <Wordmark before="AUTO" after="RAC" className={className} />;
+export function AutoTrac({ className = "", busy = false }) {
+  return <Wordmark before="AUTO" after="RAC" className={className} busy={busy} />;
 }

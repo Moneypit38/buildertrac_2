@@ -7,6 +7,7 @@ import { Sparkles, Plus, Loader2, CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AutoTrac } from "@/components/FastTrac";
 import { toast } from "sonner";
+import { celebrate } from "@/lib/celebrate";
 
 export default function AITaskGenerator({ projectId, projectName }) {
   const qc = useQueryClient();
@@ -25,7 +26,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
     }))),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tasks", projectId] });
-      toast.success(`${generatedTasks.length} tasks added!`);
+      celebrate(`${generatedTasks.length} tasks added!`);
       setGeneratedTasks(null);
       setOpen(false);
       setPrompt("");
@@ -55,7 +56,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
         variant="outline"
         onClick={() => setOpen(true)}
         aria-label="Build my task list with AI"
-        className="h-9 gap-1.5 px-3 rounded-lg border-2 border-[#F5A623] bg-[#2C2C2A] text-white hover:bg-[#3a3a37] hover:text-white"
+        className="group h-9 gap-1.5 px-3 rounded-lg border-2 border-[#F5A623] bg-[#2C2C2A] text-white hover:bg-[#3a3a37] hover:text-white"
       >
         <Sparkles className="w-3.5 h-3.5 text-[#F5A623]" />
         <AutoTrac className="text-[13px]" />
@@ -64,7 +65,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle><AutoTrac className="text-xl" /></DialogTitle>
+            <DialogTitle><AutoTrac className="text-xl" busy={generating} /></DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground -mt-1">Build my task list with AI</p>
           <Textarea
