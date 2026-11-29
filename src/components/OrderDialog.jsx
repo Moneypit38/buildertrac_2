@@ -217,7 +217,7 @@ export default function OrderDialog({ open, onClose, project }) {
 
             <div className="space-y-2">
               <Textarea rows={5} className="text-sm" value={items} onChange={(e) => setItems(e.target.value)}
-                placeholder="What do you need? Say or type it. Example: twenty pieces of 2 by 4 by 16 treated, and four boxes of screws. Saying "pieces of" keeps the number and the size apart. (Tap the microphone on your keyboard to dictate.)" />
+                placeholder="What do you need? Say or type it. Example: twenty pieces of 2 by 4 by 16 treated, and four boxes of screws. Saying 'pieces of' keeps the number and the size apart. (Tap the microphone on your keyboard to dictate.)" />
               <div className="flex gap-2">
                 {SR && (
                   <Button type="button" variant={listening ? "default" : "outline"} className="flex-1 h-11 gap-1.5" onClick={toggleMic}>
