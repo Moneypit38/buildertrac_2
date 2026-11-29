@@ -1,41 +1,47 @@
 import { useState } from "react";
 import { usePullToRefresh } from "../hooks/usePullToRefresh";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useClientAccess } from "../hooks/useClientAccess";
 import { base44 } from "@/api/base44Client";
 import ProjectCard from "../components/ProjectCard";
 import CreateProjectDialog from "../components/CreateProjectDialog";
-import AssignPortfolioDialog from "../components/AssignPortfolioDialog";
 import { Button } from "@/components/ui/button";
-import { Plus, FolderKanban, Layers } from "lucide-react";
+import { Plus, FolderKanban } from "lucide-react";
 import TeamMemberGate from "@/components/TeamMemberGate";
 import { useSharedJobs } from "@/hooks/useSharedJobs";
 import { SharedProjectCards } from "@/components/SharedCards";
-import { deleteProjectCascade } from "@/lib/projectCleanup";
 
+function GroupHeading({ children }) {
+  return <h2 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider pt-2">{children}</h2>;
+}
 
 export default function Projects() {
   const shared = useSharedJobs();
   const { data: projects = [], isLoading } = useQuery({ queryKey: ["projects"], queryFn: () => base44.entities.Project.list() });
   const { data: allTasks = [] } = useQuery({ queryKey: ["tasks"], queryFn: () => base44.entities.Task.list() });
   const { data: allNotes = [] } = useQuery({ queryKey: ["notes"], queryFn: () => base44.entities.Note.list() });
-  const { isClientOnly, allowedProjectIds } = useClientAccess();
+  const { allowedProjectIds } = useClientAccess();
   const qc = useQueryClient();
   const { refreshing, touchHandlers } = usePullToRefresh(() => qc.invalidateQueries({ queryKey: ["projects"] }));
   const [showCreate, setShowCreate] = useState(false);
   const [filter, setFilter] = useState("All");
-  const [assignProject, setAssignProject] = useState(null);
-  const deleteProject = useMutation({
-    mutationFn: (id) => deleteProjectCascade(id),
-    onSuccess: () => qc.invalidateQueries(),
-  });
 
   const visibleProjects = allowedProjectIds
     ? projects.filter(p => allowedProjectIds.includes(p.id))
     : projects;
 
-  const portfolios = ["All", ...new Set(visibleProjects.map(p => p.portfolio).filter(Boolean))];
+  const portfolioNames = [...new Set(visibleProjects.map(p => p.portfolio).filter(Boolean))];
+  const portfolios = ["All", ...portfolioNames];
   const filtered = filter === "All" ? visibleProjects : visibleProjects.filter(p => p.portfolio === filter);
+
+  // With more than one portfolio, "All" lists jobs under a heading per portfolio, so the cards don't repeat the name.
+  const grouped = filter === "All" && portfolioNames.length > 0;
+  const groups = grouped
+    ? [
+        ...portfolioNames.map(name => ({ title: name, items: filtered.filter(p => p.portfolio === name) })),
+        { title: "No portfolio", items: filtered.filter(p => !p.portfolio) },
+      ].filter(g => g.items.length > 0)
+    : [{ title: null, items: filtered }];
 
   if (isLoading) return <div className="flex items-center justify-center h-64"><div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" /></div>;
 
@@ -69,27 +75,24 @@ export default function Projects() {
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map(p => (
-            <div key={p.id} className="space-y-1">
-              <ProjectCard project={p} onDelete={!isClientOnly ? () => deleteProject.mutate(p.id) : undefined} allTasks={allTasks} allNotes={allNotes} />
-              {!isClientOnly && !p.portfolio && (
-                <button
-                  onClick={() => setAssignProject(p)}
-                  className="w-full flex items-center justify-center gap-1.5 py-1.5 text-xs text-muted-foreground hover:text-primary border border-dashed border-border hover:border-primary/40 rounded-xl transition-colors"
-                >
-                  <Layers className="w-3 h-3" /> Assign to Portfolio
-                </button>
-              )}
+          {groups.map(g => (
+            <div key={g.title || "all"} className="space-y-3">
+              {g.title && <GroupHeading>{g.title}</GroupHeading>}
+              {g.items.map(p => (
+                <ProjectCard key={p.id} project={p} showPortfolio={!grouped && filter === "All"} allTasks={allTasks} allNotes={allNotes} />
+              ))}
             </div>
           ))}
-          {filter === "All" && <SharedProjectCards shared={shared} />}
+          {filter === "All" && shared.length > 0 && (
+            <div className="space-y-3">
+              {grouped && <GroupHeading>Shared with me</GroupHeading>}
+              <SharedProjectCards shared={shared} />
+            </div>
+          )}
         </div>
       )}
 
       <CreateProjectDialog open={showCreate} onClose={() => setShowCreate(false)} />
-      {assignProject && (
-        <AssignPortfolioDialog open={!!assignProject} onClose={() => setAssignProject(null)} project={assignProject} />
-      )}
     </div>
   );
 }
