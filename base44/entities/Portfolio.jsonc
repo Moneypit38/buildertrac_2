@@ -24,6 +24,10 @@
       "default": "Layers",
       "type": "string"
     },
+    "inside_sales_email": {
+      "description": "Email address orders can be sent to instead of text",
+      "type": "string"
+    },
     "inside_sales_name": {
       "description": "Inside salesperson who builds orders and sets up delivery for this portfolio",
       "type": "string"
