@@ -39,7 +39,9 @@ Rules:
 - The scope_of_work is exactly what the person wants tasks for. Write tasks ONLY for that scope. The project name is just the job it belongs to; do not build the whole project.
 - If the scope is missing or only a general project type, then plan the whole project.
 - Do not repeat anything already listed in tasks_already_on_this_job, and do not add other trades or phases (foundation, site cleanup, closeout) unless they are part of the scope.
-- Write 6-10 specific, practical tasks in the order they would happen. Include things like material ordering, permits or inspections, and a final walkthrough only when they apply to this scope.`,
+- Group the work. Each top-level task is a short heading for one trade or phase, like "Electrical work" or "Concrete and footings", and it carries its own subtasks: the specific actions in the order they would happen, like "Install electrical panel" or "Rough-in wiring".
+- Write 2-6 top-level headings for a whole project, or just 1-2 when the scope is one piece of work. Give each heading 2-6 subtasks. Include material ordering, permits, inspections and a final walkthrough as subtasks only when they apply to that heading.
+- Priority goes on the heading only. Keep subtask titles short, 2-8 words.`,
         response_json_schema: {
           type: 'object',
           properties: {
@@ -51,8 +53,9 @@ Rules:
                   title: { type: 'string' },
                   description: { type: 'string' },
                   priority: { type: 'string', enum: ['high', 'medium', 'low'] },
+                  subtasks: { type: 'array', items: { type: 'string' } },
                 },
-                required: ['title', 'priority'],
+                required: ['title', 'priority', 'subtasks'],
               },
             },
           },
@@ -62,10 +65,11 @@ Rules:
 
       const tasks = Array.isArray(result?.tasks) ? result.tasks : [];
       return Response.json({
-        tasks: tasks.slice(0, 20).map((t: any) => ({
+        tasks: tasks.slice(0, 12).map((t: any) => ({
           title: clean(t?.title, 200),
           description: clean(t?.description, 1000),
           priority: ['high', 'medium', 'low'].includes(t?.priority) ? t.priority : 'medium',
+          subtasks: (Array.isArray(t?.subtasks) ? t.subtasks : []).map((s: unknown) => clean(s, 200)).filter(Boolean).slice(0, 10),
         })).filter((t: any) => t.title),
       });
     }
