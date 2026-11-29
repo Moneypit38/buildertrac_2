@@ -1,6 +1,14 @@
 {
   "name": "LogEntry",
   "properties": {
+    "ack_token": {
+      "description": "Secret in the \"Got it\" link sent with an order. Only the owner can read it.",
+      "type": "string"
+    },
+    "acked_at": {
+      "description": "When the recipient tapped the \"Got it\" link (ISO time)",
+      "type": "string"
+    },
     "author_email": {
       "type": "string"
     },
@@ -56,7 +64,6 @@
     "project_id",
     "summary"
   ],
-  "type": "object",
   "rls": {
     "create": {
       "created_by_id": "{{user.id}}"
@@ -91,5 +98,6 @@
         }
       ]
     }
-  }
+  },
+  "type": "object"
 }
