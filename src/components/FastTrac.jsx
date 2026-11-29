@@ -8,7 +8,7 @@ function Wordmark({ before, after, className = "", swoosh = true, busy = false }
   const colors = SWOOSH_COLORS[season];
   const gradId = useId().replace(/:/g, "");
   return (
-    <span className={`relative inline-block ${swoosh ? "pb-2" : ""} ${className}`} style={{ fontFamily: "'Archivo', Inter, sans-serif" }}>
+    <span className={`relative inline-block ${swoosh ? "pb-2" : ""} ${season === "christmas" ? "pt-[0.2em]" : ""} ${className}`} style={{ fontFamily: "'Archivo', Inter, sans-serif" }}>
       <span
         className="inline-flex items-baseline italic font-black tracking-[0.03em] leading-none"
         style={{ transform: "skewX(-12deg)", fontWeight: 900 }}
