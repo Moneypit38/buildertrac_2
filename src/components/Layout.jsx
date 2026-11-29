@@ -54,6 +54,7 @@ function getActiveTab(pathname) {
 export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const season = useSeason();
   const chatBadge = useChatBadge();
   const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const queryClient = useQueryClient();
