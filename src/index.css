@@ -117,3 +117,13 @@
 @media (prefers-reduced-motion: reduce) {
   .group:active .tt-swoosh, .tt-swoosh-busy { animation: none; }
 }
+
+/* iPhone Safari zooms the whole page when a field under 16px is tapped, and never zooms back.
+   Keep fields at 16px on touch screens so the app stays at the size it was built for. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
