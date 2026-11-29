@@ -93,6 +93,10 @@ export default function ProjectDetail() {
   if (!project) return <div className="p-4 text-center text-muted-foreground">Project not found</div>;
 
   const rootTasks = tasks.filter(t => !t.parent_task_id);
+  const subProgress = (id) => {
+    const kids = tasks.filter(x => x.parent_task_id === id);
+    return { total: kids.length, done: kids.filter(x => x.completed).length };
+  };
   const budgetPct = project.budget_total > 0 ? Math.min(100, ((project.budget_spent || 0) / project.budget_total) * 100) : 0;
 
   return (
@@ -187,7 +191,7 @@ export default function ProjectDetail() {
             <div className="space-y-2">
               {rootTasks.map(t => (
                 <div key={t.id}>
-                  <TaskItem task={t} onExpand={() => toggleExpand(t.id)} expanded={!!expandedTasks[t.id]} onEdit={() => { setEditTask(t); setShowTaskDialog(true); }} />
+                  <TaskItem task={t} subProgress={subProgress(t.id)} onExpand={() => toggleExpand(t.id)} expanded={!!expandedTasks[t.id]} onEdit={() => { setEditTask(t); setShowTaskDialog(true); }} />
                   {expandedTasks[t.id] && <SubtaskList parentTaskId={t.id} projectId={projectId} />}
                 </div>
               ))}
