@@ -48,7 +48,7 @@ export default function FastTrac({ className = "", busy = false }) {
   return <Wordmark before="FAS" after="RAC" className={className} busy={busy} />;
 }
 
-// "AUTOTRAC": AI task generator.
+// "TASKTRAC": AI task generator. (Was "AUTOTRAC": change `before` back to "AUTO" to undo.)
 export function AutoTrac({ className = "", busy = false }) {
-  return <Wordmark before="AUTO" after="RAC" className={className} busy={busy} />;
+  return <Wordmark before="TASK" after="RAC" className={className} busy={busy} />;
 }
