@@ -133,9 +133,9 @@ export default function ProjectDetail() {
             </Button>
           </div>
           {!isClientOnly && (
-            <Button variant="outline" className="w-full h-14 flex-col gap-0 mt-2" onClick={() => setShowOrder(true)}>
-              <FastTrac className="text-lg" />
-              <span className="text-[11px] font-normal text-muted-foreground">Order or message your inside person</span>
+            <Button variant="outline" className="w-full h-14 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
+              <FastTrac className="text-[17px]" />
+              <span className="text-[11px] font-normal text-muted-foreground">Quick order to support</span>
             </Button>
           )}
           <button type="button" onClick={openHistory} className="w-full text-left mt-1.5 min-h-[32px] text-xs text-muted-foreground truncate">
