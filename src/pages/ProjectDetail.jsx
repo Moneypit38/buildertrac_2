@@ -177,8 +177,8 @@ export default function ProjectDetail() {
         </TabsList>
 
         <TabsContent value="tasks" className="space-y-4 mt-4">
-          <div className="flex gap-2">
-            <Button size="sm" onClick={() => { setEditTask(null); setShowTaskDialog(true); }}><Plus className="w-4 h-4 mr-1" /> Add Task</Button>
+          <div className="grid grid-cols-2 gap-2">
+            <Button className="h-12 w-full gap-1.5 text-sm font-semibold px-3" onClick={() => { setEditTask(null); setShowTaskDialog(true); }}><Plus className="w-4 h-4" /> Add Task</Button>
             <AITaskGenerator projectId={projectId} projectName={project?.name} />
           </div>
           {rootTasks.length === 0 ? (
