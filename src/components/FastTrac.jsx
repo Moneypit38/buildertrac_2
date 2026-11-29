@@ -9,12 +9,14 @@ export function SpeedLines({ className = "" }) {
   );
 }
 
-// "FAST Trac" wordmark: FAST is bold, all caps and slanted for speed; Trac matches the BuilderTrac logo (amber T).
+// "FAST Trac" wordmark: one bold, slanted style throughout. FAST is all caps; Trac keeps the amber T from the BuilderTrac logo.
 export default function FastTrac({ className = "" }) {
   return (
-    <span className={`inline-flex items-baseline gap-1.5 font-display font-extrabold ${className}`}>
-      <span className="inline-block italic font-black tracking-wider" style={{ transform: "skewX(-10deg)" }}>FAST</span>
-      <span><span style={{ color: "#F5A623" }}>T</span>rac</span>
+    <span
+      className={`inline-block italic font-black tracking-wider font-display ${className}`}
+      style={{ transform: "skewX(-10deg)" }}
+    >
+      FAST <span style={{ color: "#F5A623" }}>T</span>rac
     </span>
   );
 }
