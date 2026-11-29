@@ -12,7 +12,7 @@ import UploadPhotoDialog from "../components/UploadPhotoDialog";
 import CreateProjectDialog from "../components/CreateProjectDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, UserPlus } from "lucide-react";
+import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History } from "lucide-react";
 
 import { toast } from "sonner";
 import { deleteProjectCascade, deleteWarning } from "@/lib/projectCleanup";
