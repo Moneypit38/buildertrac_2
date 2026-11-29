@@ -3,6 +3,7 @@ import { notificationRecipients, plain } from '../../shared/taskNotifications.ts
 
 Deno.serve(async (req) => {
   try {
+    console.log('PROBE headers:', [...req.headers.keys()].join(','), 'method', req.method);
     const secret = Deno.env.get('AUTOMATION_SECRET');
     if (!secret || req.headers.get('x-automation-secret') !== secret) {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
