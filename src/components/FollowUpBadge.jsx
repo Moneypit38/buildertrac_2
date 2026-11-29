@@ -3,8 +3,9 @@ import { useAllLogEntries } from "@/hooks/useFollowUps";
 import { planFor, countdown } from "@/lib/followUp";
 
 const TONE = {
-  due: "bg-orange-500/15 text-orange-400 border-orange-400/40",
-  soon: "bg-yellow-300/15 text-yellow-300 border-yellow-300/40",
+  // Darker text and borders in light mode so they stay readable on a white card. Dark mode keeps the brighter colors.
+  due: "bg-orange-500/15 text-orange-700 border-orange-600/50 dark:text-orange-400 dark:border-orange-400/40",
+  soon: "bg-yellow-500/20 text-yellow-800 border-yellow-600/50 dark:bg-yellow-300/15 dark:text-yellow-300 dark:border-yellow-300/40",
   later: "bg-accent text-muted-foreground border-border",
 };
 
