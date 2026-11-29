@@ -40,6 +40,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
       action: "tasks",
       project_name: projectName || "",
       context: prompt || "",
+      existing_tasks: (qc.getQueryData(["tasks", projectId]) || []).map((t) => t.title),
     });
     setGenerating(false);
     setGeneratedTasks(data?.tasks || []);
@@ -70,7 +71,7 @@ export default function AITaskGenerator({ projectId, projectName }) {
           <Textarea
             className="text-sm"
             rows={3}
-            placeholder="Describe your project type or any specifics (e.g. 'residential bathroom remodel', 'commercial steel frame building')..."
+            placeholder="What work do you need tasks for? (e.g. 'exterior lighting installation', 'bathroom remodel')"
             value={prompt}
             onChange={e => setPrompt(e.target.value)}
           />
