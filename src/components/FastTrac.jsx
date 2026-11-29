@@ -1,9 +1,10 @@
 // Shared wordmark: one bold slanted word sharing a big amber T, with a tapered amber swoosh that starts under the T.
 import { useId } from "react";
-import { currentSeason, SWOOSH_COLORS } from "@/lib/holiday";
+import { useSeason, SWOOSH_COLORS } from "@/lib/holiday";
+import SantaHat from "@/components/SantaHat";
 
 function Wordmark({ before, after, className = "", swoosh = true, busy = false }) {
-  const season = currentSeason();
+  const season = useSeason();
   const colors = SWOOSH_COLORS[season];
   const gradId = useId().replace(/:/g, "");
   return (
@@ -15,13 +16,7 @@ function Wordmark({ before, after, className = "", swoosh = true, busy = false }
         <span>{before}</span>
         <span className="relative" style={{ color: "#F5A623", fontSize: "1.4em", margin: "0 -0.02em" }}>
           T
-          {season === "christmas" && (
-            <svg viewBox="0 0 20 16" aria-hidden="true" className="absolute" style={{ width: "0.8em", height: "0.64em", top: "-0.3em", left: "0.12em", transform: "rotate(12deg)" }}>
-              <path d="M2 14 Q4 2 14 2 Q13 8 18 14 Z" fill="#D93A3A" />
-              <rect x="1" y="12" width="18" height="4" rx="2" fill="#fff" />
-              <circle cx="15" cy="2.5" r="2.2" fill="#fff" />
-            </svg>
-          )}
+          {season === "christmas" && <SantaHat />}
         </span>
         <span>{after}</span>
       </span>
