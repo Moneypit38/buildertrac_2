@@ -12,7 +12,7 @@ import UploadPhotoDialog from "../components/UploadPhotoDialog";
 import CreateProjectDialog from "../components/CreateProjectDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, UserPlus, Zap } from "lucide-react";
+import { Plus, MapPin, ClipboardList, FileText, Camera, DollarSign, Users, MessageSquare, NotebookPen, History, UserPlus } from "lucide-react";
 
 import { toast } from "sonner";
 import { deleteProjectCascade, deleteWarning } from "@/lib/projectCleanup";
@@ -28,7 +28,7 @@ import ProjectPhotoStrip from "../components/ProjectPhotoStrip";
 import FollowUpBadge from "../components/FollowUpBadge";
 import FollowUpDone from "../components/FollowUpDone";
 import OrderDialog from "../components/OrderDialog";
-import FastTrac from "../components/FastTrac";
+import FastTrac, { SpeedLines } from "../components/FastTrac";
 import { useClientAccess } from "../hooks/useClientAccess";
 
 export default function ProjectDetail() {
@@ -134,7 +134,7 @@ export default function ProjectDetail() {
           </div>
           {!isClientOnly && (
             <Button variant="outline" className="w-full h-14 flex-col gap-0 mt-2" onClick={() => setShowOrder(true)}>
-              <span className="inline-flex items-center gap-1.5 text-base"><Zap className="w-4 h-4" style={{ color: "#F5A623" }} /><FastTrac /></span>
+              <span className="inline-flex items-center gap-1.5 text-base"><SpeedLines className="shrink-0" /><FastTrac /></span>
               <span className="text-[11px] font-normal text-muted-foreground">Order or message your inside person</span>
             </Button>
           )}
