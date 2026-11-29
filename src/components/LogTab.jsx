@@ -90,6 +90,19 @@ export default function LogTab({ projectId, tasks = [], highlightApptId, onLog }
                   <RowMenu onEdit={() => setEdit(e)} onDelete={() => del.mutate(e.id)} editLabel="Edit entry" deleteLabel="Delete entry" deleteTitle="Delete this entry?" deleteText="This removes it from the job's history. This cannot be undone." />
                 </div>
                 <p className="text-sm mt-2 whitespace-pre-wrap break-words">{e.summary}</p>
+                {e.is_order && e.ack_token && (
+                  <div className="mt-2">
+                    {e.acked_at ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-800">
+                        <CheckCircle2 className="w-3 h-3" /> Received {formatWhen(e.acked_at, e.acked_at)}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-accent text-muted-foreground">
+                        <Clock className="w-3 h-3" /> Waiting for "Got it"
+                      </span>
+                    )}
+                  </div>
+                )}
                 {(fu || e.share_with_customer) && (
                   <div className="flex flex-wrap gap-2 mt-2">
                     {fu && (

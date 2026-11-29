@@ -10,6 +10,7 @@ import { Mic, Sparkles, Loader2, Send, Pencil, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { nowParts } from "@/lib/logTypes";
 import FastTrac from "@/components/FastTrac";
+import { newAckToken, ackUrl } from "@/lib/ack";
 
 const digits = (s) => String(s || "").replace(/[^0-9+]/g, "");
 const phoneOk = (s) => digits(s).length >= 7;
@@ -140,19 +141,21 @@ export default function OrderDialog({ open, onClose, project }) {
 
   const send = async (mode) => {
     if (!items.trim()) return toast.error("Say or type what you need first");
+    const ackToken = newAckToken();
+    const sent = `${message}\n\nTap to confirm you got this: ${ackUrl(ackToken)}`;
     try {
       const n = nowParts();
       await base44.entities.LogEntry.create({
-        project_id: project.id, type: "Text/Email", with_whom: toName, is_order: true, share_with_customer: false,
+        project_id: project.id, type: "Text/Email", with_whom: toName, is_order: true, share_with_customer: false, ack_token: ackToken,
         summary: `${mode === "email" ? "Email" : "Text"} to ${toName}:\n${message}`, occurred_at: `${n.date}T${n.time}`,
         author_name: me?.full_name || "", author_email: me?.email || "",
       });
       qc.invalidateQueries({ queryKey: ["logs"] });
     } catch { /* still open the app */ }
     if (mode === "email") {
-      window.location.href = `mailto:${toEmail.trim()}?subject=${encodeURIComponent(`Re: ${project.name}`)}&body=${encodeURIComponent(message)}`;
+      window.location.href = `mailto:${toEmail.trim()}?subject=${encodeURIComponent(`Re: ${project.name}`)}&body=${encodeURIComponent(sent)}`;
     } else {
-      window.location.href = `sms:${digits(toPhone)}?&body=${encodeURIComponent(message)}`;
+      window.location.href = `sms:${digits(toPhone)}?&body=${encodeURIComponent(sent)}`;
     }
     onClose();
   };

@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import GuestPortal from './pages/GuestPortal';
+import OrderAck from './pages/OrderAck';
 import { ThemeProvider } from 'next-themes'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -42,7 +43,7 @@ const AuthenticatedApp = () => {
   }
 
   // Guest links (/g/<token>) are for people without accounts, so they skip every sign-in check.
-  const isGuestLink = window.location.pathname.startsWith('/g/');
+  const isGuestLink = window.location.pathname.startsWith('/g/') || window.location.pathname.startsWith('/ack/');
 
   if (authError && !isGuestLink) {
     if (authError.type === 'user_not_registered') {
@@ -56,6 +57,7 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/g/:token" element={<GuestPortal />} />
+      <Route path="/ack/:token" element={<OrderAck />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
