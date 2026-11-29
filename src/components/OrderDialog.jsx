@@ -15,33 +15,38 @@ const phoneOk = (s) => digits(s).length >= 7;
 const emailOk = (s) => /^\S+@\S+\.\S+$/.test(String(s || "").trim());
 const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
-// Dictate or type a materials order, review it, and open Messages or Mail with it ready to send to the portfolio's inside salesperson.
+// Dictate or type a materials order, review it, and open Messages or Mail with it ready to send.
+// The recipient is the job's own inside salesperson if it has one, otherwise the portfolio's.
 export default function OrderDialog({ open, onClose, project }) {
   const qc = useQueryClient();
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const { data: portfolios = [] } = useQuery({ queryKey: ["portfolios"], queryFn: () => base44.entities.Portfolio.list() });
   const portfolio = portfolios.find((p) => p.name === project.portfolio);
-  const salesName = portfolio?.inside_sales_name || "";
-  const salesPhone = portfolio?.inside_sales_phone || "";
-  const salesEmail = portfolio?.inside_sales_email || "";
+
+  const jobHas = !!(project.inside_sales_phone || project.inside_sales_email);
+  const pfHas = !!(portfolio?.inside_sales_phone || portfolio?.inside_sales_email);
+  const source = jobHas ? "job" : pfHas ? "portfolio" : null;
+  const base = source === "job" ? project : source === "portfolio" ? portfolio : null;
+  const salesName = base?.inside_sales_name || "";
+  const salesPhone = base?.inside_sales_phone || "";
+  const salesEmail = base?.inside_sales_email || "";
 
   const [items, setItems] = useState("");
   const [needed, setNeeded] = useState("");
   const [address, setAddress] = useState(project.address || "");
   const [cleaning, setCleaning] = useState(false);
   const [listening, setListening] = useState(false);
-  const [repName, setRepName] = useState("");
-  const [repPhone, setRepPhone] = useState("");
-  const [repEmail, setRepEmail] = useState("");
-  const [savingRep, setSavingRep] = useState(false);
+  const [saving, setSaving] = useState(false);
   const recRef = useRef(null);
 
-  // Recipient: the portfolio's inside salesperson, unless changed for this one order.
-  const [override, setOverride] = useState(null);
+  // The form used both for first-time setup and for "Change".
   const [editing, setEditing] = useState(false);
-  const [ovName, setOvName] = useState("");
-  const [ovPhone, setOvPhone] = useState("");
-  const [ovEmail, setOvEmail] = useState("");
+  const [fName, setFName] = useState("");
+  const [fPhone, setFPhone] = useState("");
+  const [fEmail, setFEmail] = useState("");
+
+  // Recipient for this one order only.
+  const [override, setOverride] = useState(null);
   const toName = override ? override.name : salesName;
   const toPhone = override ? override.phone : salesPhone;
   const toEmail = override ? override.email : salesEmail;
@@ -49,7 +54,7 @@ export default function OrderDialog({ open, onClose, project }) {
   useEffect(() => {
     if (!open) return;
     setItems(""); setNeeded(""); setAddress(project.address || "");
-    setRepName(""); setRepPhone(""); setRepEmail(""); setOverride(null); setEditing(false);
+    setFName(""); setFPhone(""); setFEmail(""); setOverride(null); setEditing(false);
   }, [open, project.id, project.address]);
   useEffect(() => () => { try { recRef.current?.stop(); } catch { /* ignore */ } }, []);
 
@@ -87,32 +92,40 @@ export default function OrderDialog({ open, onClose, project }) {
   };
 
   // A recipient needs a name and at least one way to reach them.
-  const checkRecipient = (name, phone, email) => {
-    if (!name.trim()) { toast.error("Add a name"); return false; }
-    if (!phone.trim() && !email.trim()) { toast.error("Add a mobile number, an email, or both"); return false; }
-    if (phone.trim() && !phoneOk(phone)) { toast.error("That mobile number looks too short"); return false; }
-    if (email.trim() && !emailOk(email)) { toast.error("That email address doesn't look right"); return false; }
+  const check = () => {
+    if (!fName.trim()) { toast.error("Add a name"); return false; }
+    if (!fPhone.trim() && !fEmail.trim()) { toast.error("Add a mobile number, an email, or both"); return false; }
+    if (fPhone.trim() && !phoneOk(fPhone)) { toast.error("That mobile number looks too short"); return false; }
+    if (fEmail.trim() && !emailOk(fEmail)) { toast.error("That email address doesn't look right"); return false; }
     return true;
   };
+  const values = () => ({ inside_sales_name: fName.trim(), inside_sales_phone: fPhone.trim(), inside_sales_email: fEmail.trim() });
 
-  const saveRecipient = async (name, phone, email, after) => {
-    if (!checkRecipient(name, phone, email)) return;
-    setSavingRep(true);
+  const saveTo = async (target) => {
+    if (!check()) return;
+    setSaving(true);
     try {
-      await base44.entities.Portfolio.update(portfolio.id, { inside_sales_name: name.trim(), inside_sales_phone: phone.trim(), inside_sales_email: email.trim() });
-      qc.invalidateQueries({ queryKey: ["portfolios"] });
-      after?.();
+      if (target === "portfolio") {
+        await base44.entities.Portfolio.update(portfolio.id, values());
+        qc.invalidateQueries({ queryKey: ["portfolios"] });
+      } else {
+        await base44.entities.Project.update(project.id, values());
+        qc.invalidateQueries({ queryKey: ["project", project.id] });
+        qc.invalidateQueries({ queryKey: ["projects"] });
+      }
+      setOverride(null);
+      setEditing(false);
+      toast.success(target === "portfolio" ? `Saved for all of ${portfolio.name}` : "Saved for this job");
     } catch { toast.error("Couldn't save. Please try again."); }
-    setSavingRep(false);
+    setSaving(false);
   };
 
-  const startEdit = () => { setOvName(toName); setOvPhone(toPhone); setOvEmail(toEmail); setEditing(true); };
   const useOnce = () => {
-    if (!checkRecipient(ovName, ovPhone, ovEmail)) return;
-    setOverride({ name: ovName.trim(), phone: ovPhone.trim(), email: ovEmail.trim() });
+    if (!check()) return;
+    setOverride({ name: fName.trim(), phone: fPhone.trim(), email: fEmail.trim() });
     setEditing(false);
   };
-  const saveDefault = () => saveRecipient(ovName, ovPhone, ovEmail, () => { setOverride(null); setEditing(false); toast.success("Saved as the new default"); });
+  const startEdit = () => { setFName(toName); setFPhone(toPhone); setFEmail(toEmail); setEditing(true); };
 
   const neededText = needed ? new Date(`${needed}T00:00`).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "";
   const message = [
@@ -145,41 +158,51 @@ export default function OrderDialog({ open, onClose, project }) {
 
   const first = toName ? toName.split(" ")[0] : "sales";
   const both = !!toPhone && !!toEmail;
+  const whose = override ? "this order only" : source === "job" ? "set for this job" : "portfolio default";
+
+  const form = (
+    <div className="space-y-2">
+      <Input className="h-11" placeholder="Name (e.g. Mike at the lumber yard)" value={fName} onChange={(e) => setFName(e.target.value)} />
+      <Input className="h-11" type="tel" placeholder="Mobile number (for text)" value={fPhone} onChange={(e) => setFPhone(e.target.value)} />
+      <Input className="h-11" type="email" placeholder="Email (optional)" value={fEmail} onChange={(e) => setFEmail(e.target.value)} />
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-sm w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Order materials</DialogTitle></DialogHeader>
 
-        {!portfolio ? (
-          <p className="text-sm text-muted-foreground">This job isn't in a portfolio yet. Add it to one, then set that portfolio's inside salesperson.</p>
-        ) : !salesPhone && !salesEmail ? (
+        {!source ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Who takes orders for <span className="font-semibold text-foreground">{portfolio.name}</span>? Set them once and every job in this portfolio uses them. Add a mobile number, an email, or both.</p>
-            <Input className="h-11" placeholder="Name (e.g. Mike at the lumber yard)" value={repName} onChange={(e) => setRepName(e.target.value)} />
-            <Input className="h-11" type="tel" placeholder="Mobile number (for text)" value={repPhone} onChange={(e) => setRepPhone(e.target.value)} />
-            <Input className="h-11" type="email" placeholder="Email (optional)" value={repEmail} onChange={(e) => setRepEmail(e.target.value)} />
-            <Button className="w-full h-11" onClick={() => saveRecipient(repName, repPhone, repEmail, () => toast.success("Inside salesperson saved"))} disabled={savingRep}>{savingRep ? "Saving..." : "Save"}</Button>
+            <p className="text-sm text-muted-foreground">Who takes orders for <span className="font-semibold text-foreground">{project.name}</span>? Add a mobile number, an email, or both.</p>
+            {form}
+            <Button className="w-full h-11" onClick={() => saveTo("job")} disabled={saving}>{saving ? "Saving..." : "Save for this job"}</Button>
+            {portfolio && (
+              <Button variant="outline" className="w-full h-11" onClick={() => saveTo("portfolio")} disabled={saving}>Save for all of {portfolio.name}</Button>
+            )}
+            <p className="text-[11px] text-muted-foreground text-center">A job's own salesperson is used first. Jobs without one use the portfolio's.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {editing ? (
               <div className="rounded-lg border border-border p-3 space-y-2">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Send this order to</p>
-                <Input className="h-11" placeholder="Name" value={ovName} onChange={(e) => setOvName(e.target.value)} />
-                <Input className="h-11" type="tel" placeholder="Mobile number (for text)" value={ovPhone} onChange={(e) => setOvPhone(e.target.value)} />
-                <Input className="h-11" type="email" placeholder="Email (optional)" value={ovEmail} onChange={(e) => setOvEmail(e.target.value)} />
+                {form}
                 <div className="grid grid-cols-2 gap-2">
-                  <Button className="h-11" onClick={useOnce}>Use for this order</Button>
-                  <Button variant="outline" className="h-11" onClick={saveDefault} disabled={savingRep}>{savingRep ? "Saving..." : "Save as default"}</Button>
+                  <Button variant="outline" className="h-11" onClick={useOnce}>This order only</Button>
+                  <Button className="h-11" onClick={() => saveTo("job")} disabled={saving}>{saving ? "Saving..." : "Save for this job"}</Button>
                 </div>
+                {portfolio && (
+                  <button type="button" onClick={() => saveTo("portfolio")} disabled={saving} className="w-full text-xs text-primary font-semibold min-h-[40px]">Save for all of {portfolio.name} instead</button>
+                )}
                 <button type="button" onClick={() => setEditing(false)} className="w-full text-xs text-muted-foreground min-h-[36px]">Cancel</button>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <p className="flex-1 min-w-0 text-xs text-muted-foreground break-words">
                   To: <span className="font-semibold text-foreground">{toName || "Inside sales"}</span>
-                  {toPhone ? ` · ${toPhone}` : ""}{toEmail ? ` · ${toEmail}` : ""}{override ? " (this order only)" : ""}
+                  {toPhone ? ` · ${toPhone}` : ""}{toEmail ? ` · ${toEmail}` : ""} ({whose})
                 </p>
                 {override && <button type="button" onClick={() => setOverride(null)} className="text-xs text-primary font-semibold min-h-[44px] px-1">Reset</button>}
                 <button type="button" onClick={startEdit} className="inline-flex items-center gap-1 text-xs text-primary font-semibold min-h-[44px] px-2 rounded-xl active:bg-accent"><Pencil className="w-3.5 h-3.5" /> Change</button>
