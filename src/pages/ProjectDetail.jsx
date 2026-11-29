@@ -135,7 +135,7 @@ export default function ProjectDetail() {
           {!isClientOnly && (
             <Button variant="outline" className="group w-full h-14 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
               <FastTrac className="text-[17px]" />
-              <span className="text-[11px] font-normal text-muted-foreground">Quick order to support</span>
+              <span className="text-[11px] font-normal text-muted-foreground">Ask. Order. Done.</span>
             </Button>
           )}
           <button type="button" onClick={openHistory} className="w-full text-left mt-1.5 min-h-[32px] text-xs text-muted-foreground truncate">
