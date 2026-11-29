@@ -54,7 +54,7 @@ export default function CreateProjectDialog({ open, onClose, project, defaultPor
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle className="text-primary">{isEdit ? "Edit Project" : "New Project"}</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <div><Label>Project Name *</Label><Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Downtown Tower" /></div>
