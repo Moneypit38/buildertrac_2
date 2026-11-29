@@ -3,6 +3,8 @@ import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, FolderKanban, FileText, Camera, Layers, ChevronLeft, MessageCircle } from "lucide-react";
 import { useChatBadge } from "@/hooks/useChatBadge";
 import HolidayOrnament from "./HolidayOrnament";
+import SantaHat from "./SantaHat";
+import { useSeason } from "@/lib/holiday";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
@@ -123,7 +125,7 @@ export default function Layout() {
           ) : (
             <div className="flex items-center gap-2 min-h-[48px]">
               <Link to="/" className="font-display text-xl font-extrabold text-foreground tracking-tight flex items-center">
-                Builder<span style={{color: "#F5A623"}}>T</span>rac<HolidayOrnament />
+                Builder<span className="relative" style={{color: "#F5A623"}}>T{season === "christmas" && <SantaHat />}</span>rac<HolidayOrnament />
               </Link>
               <PartnerLogo />
             </div>
