@@ -15,17 +15,26 @@ export default function AITaskGenerator({ projectId, projectName }) {
   const [generating, setGenerating] = useState(false);
   const [generatedTasks, setGeneratedTasks] = useState(null);
 
+  // Each group becomes one task, with its steps added underneath it as subtasks.
   const createTasks = useMutation({
-    mutationFn: (tasks) => base44.entities.Task.bulkCreate(tasks.map(t => ({
-      title: t.title,
-      description: t.description || "",
-      priority: t.priority || "medium",
-      status: "Not Started",
-      project_id: projectId,
-    }))),
+    mutationFn: (groups) => Promise.all(groups.map(async (g) => {
+      const parent = await base44.entities.Task.create({
+        title: g.title,
+        description: g.description || "",
+        priority: g.priority || "medium",
+        status: "Not Started",
+        project_id: projectId,
+      });
+      if (g.subtasks?.length) {
+        await base44.entities.Task.bulkCreate(g.subtasks.map((title) => ({
+          title, project_id: projectId, parent_task_id: parent.id, section: "today",
+        })));
+      }
+    })),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["tasks", projectId] });
-      celebrate(`${generatedTasks.length} tasks added!`);
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      qc.invalidateQueries({ queryKey: ["subtasks"] });
+      celebrate(`${generatedTasks.length} task${generatedTasks.length === 1 ? "" : "s"} added!`);
       setGeneratedTasks(null);
       setOpen(false);
       setPrompt("");
@@ -80,7 +89,9 @@ export default function AITaskGenerator({ projectId, projectName }) {
 
           {generatedTasks && (
             <div className="space-y-2">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">{generatedTasks.length} tasks ready to add</p>
+              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+                {generatedTasks.length} task{generatedTasks.length === 1 ? "" : "s"}, {generatedTasks.reduce((n, t) => n + (t.subtasks?.length || 0), 0)} steps ready to add
+              </p>
               <div className="space-y-1.5 max-h-64 overflow-y-auto">
                 {generatedTasks.map((t, i) => (
                   <div key={i} className="flex items-start gap-2 bg-accent/50 rounded-lg px-3 py-2">
@@ -88,6 +99,11 @@ export default function AITaskGenerator({ projectId, projectName }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium leading-tight">{t.title}</p>
                       {t.description && <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{t.description}</p>}
+                      {t.subtasks?.length > 0 && (
+                        <ul className="mt-1 space-y-0.5 border-l border-border pl-2.5">
+                          {t.subtasks.map((s, j) => <li key={j} className="text-xs text-muted-foreground leading-tight">{s}</li>)}
+                        </ul>
+                      )}
                     </div>
                     <span className={`text-[10px] font-semibold uppercase shrink-0 ${priorityColors[t.priority]}`}>{t.priority}</span>
                   </div>
