@@ -20,8 +20,16 @@ export default function SubtaskList({ parentTaskId, projectId }) {
   });
 
   const toggleSubtask = useMutation({
-    mutationFn: (st) => base44.entities.Task.update(st.id, { completed: !st.completed }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["subtasks", parentTaskId] }),
+    // Checking off the last step also checks off the task above it; unchecking a step reopens it.
+    mutationFn: async (st) => {
+      await base44.entities.Task.update(st.id, { completed: !st.completed });
+      const siblings = await base44.entities.Task.filter({ parent_task_id: parentTaskId });
+      await base44.entities.Task.update(parentTaskId, { completed: siblings.length > 0 && siblings.every((s) => s.completed) });
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["subtasks", parentTaskId] });
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+    },
   });
 
   const handleAdd = (e) => {
