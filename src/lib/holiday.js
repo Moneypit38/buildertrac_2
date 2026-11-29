@@ -1,25 +1,18 @@
-// Seasonal look for the FASTRAC and AUTOTRAC wordmarks. Picked by today's date, no setting to manage.
-// Returns null outside a season, so the normal amber look shows the rest of the year.
-const SEASONS = [
-  // [start month, start day, end month, end day, season]
-  [10, 15, 11, 1, "halloween"],
-  [11, 28, 12, 26, "christmas"],
-  [6, 28, 7, 5, "july4"],
-];
+import { useColorTheme } from "@/lib/ThemeContext";
 
-export function currentSeason(date = new Date()) {
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  const n = m * 100 + d;
-  for (const [sm, sd, em, ed, name] of SEASONS) {
-    if (n >= sm * 100 + sd && n <= em * 100 + ed) return name;
-  }
-  return null;
+// Which holiday look is on right now, or null. This follows the app's existing holiday themes
+// (automatic by date, or picked by hand, and off when the person turns holiday looks off),
+// so the FASTRAC and AUTOTRAC wordmarks always match the rest of the app.
+export function useSeason() {
+  const { theme } = useColorTheme();
+  return theme?.holiday ? theme.id : null;
 }
 
-// Swoosh colors by season. Each is [start, end]; the default is solid amber.
+// Swoosh colors by holiday, [start, end]. Outside a holiday the swoosh stays solid amber.
 export const SWOOSH_COLORS = {
-  halloween: ["#F5A623", "#7B3FA0"],
   christmas: ["#D93A3A", "#2E8B57"],
-  july4: ["#D93A3A", "#2F5DA8"],
+  halloween: ["#F5A623", "#7B3FA0"],
+  fourth: ["#D93A3A", "#2F5DA8"],
+  thanksgiving: ["#F5A623", "#92400E"],
+  newyear: ["#D4AF37", "#6366F1"],
 };
