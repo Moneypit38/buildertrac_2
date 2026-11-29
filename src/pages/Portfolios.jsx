@@ -27,7 +27,7 @@ import AssignPortfolioDialog from "../components/AssignPortfolioDialog";
 // ── Create / Edit Portfolio Dialog ──────────────────────────────────────────
 function PortfolioFormDialog({ open, onClose, portfolio }) {
   const isEdit = !!portfolio;
-  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "" });
+  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "", inside_sales_email: portfolio?.inside_sales_email || "" });
   const [logoSearching, setLogoSearching] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
   const qc = useQueryClient();
@@ -163,10 +163,11 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
           </div>
           <div className="border-t border-border pt-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Inside Sales</p>
-            <p className="text-[11px] text-muted-foreground mb-3">Who builds orders and sets up delivery for this portfolio. The Order button on a job texts them.</p>
+            <p className="text-[11px] text-muted-foreground mb-3">Who builds orders and sets up delivery for this portfolio. The Order button on a job texts or emails them. Add one or both.</p>
             <div className="space-y-3">
               <div><Label>Name</Label><Input value={form.inside_sales_name} onChange={e => setForm(f => ({ ...f, inside_sales_name: e.target.value }))} placeholder="Mike at the lumber yard" /></div>
-              <div><Label>Mobile number</Label><Input type="tel" value={form.inside_sales_phone} onChange={e => setForm(f => ({ ...f, inside_sales_phone: e.target.value }))} placeholder="(555) 123-4567" /></div>
+              <div><Label>Mobile number (for text orders)</Label><Input type="tel" value={form.inside_sales_phone} onChange={e => setForm(f => ({ ...f, inside_sales_phone: e.target.value }))} placeholder="(555) 123-4567" /></div>
+              <div><Label>Email (for email orders)</Label><Input type="email" value={form.inside_sales_email} onChange={e => setForm(f => ({ ...f, inside_sales_email: e.target.value }))} placeholder="mike@lumberyard.com" /></div>
             </div>
           </div>
           <div>
