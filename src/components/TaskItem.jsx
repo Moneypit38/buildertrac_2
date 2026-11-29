@@ -32,7 +32,7 @@ const PARTICLES = Array.from({ length: 8 }, (_, i) => ({
   distance: 28 + Math.random() * 16,
 }));
 
-export default function TaskItem({ task, onExpand, expanded, onEdit }) {
+export default function TaskItem({ task, onExpand, expanded, onEdit, subProgress }) {
   const qc = useQueryClient();
   const [showDelete, setShowDelete] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -195,6 +195,9 @@ export default function TaskItem({ task, onExpand, expanded, onEdit }) {
             )}
             {task.assigned_to && (
               <span style={{ fontSize: 11, color: "hsl(var(--muted-foreground))" }}>{task.assigned_to}</span>
+            )}
+            {subProgress?.total > 0 && (
+              <span style={{ fontSize: 11, color: "hsl(var(--muted-foreground))", fontWeight: 600 }}>{subProgress.done}/{subProgress.total} steps</span>
             )}
             {/* Plain div, no Radix. The padding makes the small tag an easy tap without making the row taller. */}
             <div
