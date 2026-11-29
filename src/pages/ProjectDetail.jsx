@@ -123,16 +123,16 @@ export default function ProjectDetail() {
           </div>
         </div>
         <div className="mt-3">
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            <Button className="h-12 gap-2 text-sm font-semibold" onClick={() => setShowLog(true)}>
-              <NotebookPen className="w-4 h-4" /> Log a call or meeting
+          <div className="grid grid-cols-2 gap-2">
+            <Button className="h-12 gap-2 text-sm font-semibold px-3" onClick={() => setShowLog(true)}>
+              <NotebookPen className="w-4 h-4" /> Log activity
             </Button>
-            <Button variant={activeTab === "log" ? "default" : "outline"} className="h-12 gap-2 text-sm font-semibold px-4" onClick={openHistory}>
+            <Button variant={activeTab === "log" ? "default" : "outline"} className="h-12 gap-2 text-sm font-semibold px-3" onClick={openHistory}>
               <History className="w-4 h-4" /> History{logEntries.length > 0 ? ` (${logEntries.length})` : ""}
             </Button>
           </div>
           {!isClientOnly && (
-            <Button variant="outline" className="group w-full h-14 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
+            <Button variant="outline" className="group w-full min-h-[56px] h-auto py-1.5 flex-col gap-0.5 mt-2 rounded-[10px] border-2 border-[#F5A623] hover:bg-[#F5A623]/10" onClick={() => setShowOrder(true)}>
               <FastTrac className="text-[17px]" />
               <span className="text-[11px] font-normal text-muted-foreground">Ask. Order. Done.</span>
             </Button>
