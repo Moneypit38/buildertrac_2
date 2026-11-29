@@ -89,6 +89,18 @@ export default function Dashboard() {
   const shownShared = sharedPortfolios.slice(0, Math.max(0, PF_LIMIT - shownPortfolios.length));
   const totalPortfolios = visiblePortfolios.length + sharedPortfolios.length;
 
+  // Same idea for projects: the 6 most recently updated (yours first, then shared with you).
+  const PROJ_LIMIT = 6;
+  const ownProjects = visibleProjects.filter(p => !p.__token);
+  const shownProjects = [...ownProjects].sort((a, b) => String(b.updated_date || b.created_date || "").localeCompare(String(a.updated_date || a.created_date || ""))).slice(0, PROJ_LIMIT);
+  let projRoom = Math.max(0, PROJ_LIMIT - shownProjects.length);
+  const shownSharedJobs = shared.map(({ job, data }) => {
+    const take = (data.projects || []).slice(0, projRoom);
+    projRoom -= take.length;
+    return { job, data: { ...data, projects: take } };
+  });
+  const totalProjects = ownProjects.length + sharedProjects.length;
+
   if (accessLoading) return (
     <div className="flex items-center justify-center h-64">
       <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -278,7 +290,12 @@ export default function Dashboard() {
       {/* Projects */}
       {!isNewUser && (
       <motion.div {...fadeUp(0.26)}>
-        <h2 className="text-primary font-bold text-sm uppercase tracking-wider mb-3">Your Projects</h2>
+        <h2 className="mb-3">
+          <Link to="/projects" className="inline-flex items-center gap-2 min-h-[44px] -my-2 text-primary font-bold text-sm uppercase tracking-wider">
+            Your Projects{totalProjects > PROJ_LIMIT ? ` (${totalProjects})` : ""}
+            <span className="inline-flex items-center normal-case text-xs font-semibold text-muted-foreground">{totalProjects > PROJ_LIMIT ? "See all" : ""}<ChevronRight className="w-4 h-4" /></span>
+          </Link>
+        </h2>
         {visibleProjects.length === 0 && shared.length === 0 ? (
           <div className="bg-card border border-border rounded-xl p-8 text-center">
             <HardHat className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
@@ -286,12 +303,12 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-3">
-            {visibleProjects.filter(p => !p.__token).map((p, i) => (
+            {shownProjects.map((p, i) => (
               <motion.div key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.22 + i * 0.06 }}>
                 <ProjectCard project={p} allTasks={tasks} allNotes={notes} allPhotos={photos} />
               </motion.div>
             ))}
-            <SharedProjectCards shared={shared} />
+            <SharedProjectCards shared={shownSharedJobs} />
           </div>
         )}
       </motion.div>
