@@ -1,8 +1,9 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 // The app's two outbound mails, sent server-side only. Neither takes a recipient from the
-// request: the share invite mails the address stored on a link the caller owns, and the
-// deletion request always goes to the app's own support address.
+// request: the share invite mails the address stored on a link the caller owns and only when
+// that person is already on file for the caller's account, and the deletion request always
+// goes to the app's own support address.
 //
 //   share_invite      -> { token }  (signed-in owner of that link)
 //   account_deletion  -> { email }  (public page, recipient is fixed)
@@ -19,6 +20,7 @@ const plain = (v: unknown, max: number) =>
 // and not repeat the same link at once.
 const MAX_INVITES_PER_DAY = 25;
 const MAX_INVITES_PER_RECIPIENT = 3;
+const MAX_INVITES_GLOBAL_PER_HOUR = 40;
 const INVITE_COOLDOWN_MS = 60_000;
 // The public deletion page can't require sign-in, so it is throttled instead: one request per
 // address per day, and a cap on the total sent to support per hour.
@@ -96,6 +98,33 @@ export default async function (req: Request): Promise<Response> {
       const to = clean(link.guest_email, 200).toLowerCase();
       if (!EMAIL_RE.test(to)) return Response.json({ error: 'bad_email' }, { status: 400 });
 
+      // The address on a link is typed by whoever created the link, so it is never mailed cold.
+      // It must belong to someone the caller already has on file: a registered user, one of the
+      // caller's own saved contacts, or a person already on one of the caller's projects or
+      // portfolios. Anyone else still gets the link to copy or text.
+      const sameAddress = (v: unknown) => String(v ?? '').trim().toLowerCase() === to;
+      const isKnownRecipient = async () => {
+        const users = await db.User.filter({ email: to }).catch(() => []);
+        if (Array.isArray(users) && users.length) return true;
+        const contacts = await db.Contact.filter({ created_by_id: user.id });
+        if (contacts.some((c: any) => sameAddress(c.email))) return true;
+        const [projectMembers, portfolioMembers] = await Promise.all([
+          db.ProjectMember.filter({ created_by_id: user.id }),
+          db.PortfolioMember.filter({ created_by_id: user.id }),
+        ]);
+        return [...projectMembers, ...portfolioMembers].some((m: any) => sameAddress(m.user_email));
+      };
+      if (!(await isKnownRecipient())) {
+        return Response.json({ ok: true, emailed: false, reason: 'recipient_not_saved' });
+      }
+
+      // A cap across the whole app, so a stack of fresh accounts can't each get their own allowance.
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+      const recentAppWide = await db.ShareLink.filter({ invite_sent_at: { $gte: hourAgo } });
+      if (recentAppWide.length >= MAX_INVITES_GLOBAL_PER_HOUR) {
+        return Response.json({ error: 'rate_limited' }, { status: 429 });
+      }
+
       const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
       const since = new Date(dayAgo).toISOString();
       const mine = await db.ShareLink.filter({ created_by_id: user.id });
@@ -113,14 +142,15 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'rate_limited' }, { status: 429 });
       }
 
-      const guestName = plain(link.guest_name, 80);
+      // No caller-supplied wording in the body: only the owner's name and the stored project or
+      // portfolio name, both written by this app, go into the mail.
       const ownerName = plain(user.full_name || user.email, 120) || 'Your contractor';
 
       try {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to,
           subject: `${ownerName} shared a project with you on BuilderTrac`,
-          body: `Hi${guestName ? ' ' + guestName : ''},\n\n${ownerName} has shared "${label}" with you on BuilderTrac.\n\nOpen it here — no account or sign-up needed:\n${PUBLIC_URL}/g/${token}\n\nIf it opens the BuilderTrac app instead, press and hold the link and choose Open in Safari.\n\nKeep this link private. Anyone who has it can open the project.\n\n— BuilderTrac`,
+          body: `Hi,\n\n${ownerName} has shared "${label}" with you on BuilderTrac.\n\nOpen it here — no account or sign-up needed:\n${PUBLIC_URL}/g/${token}\n\nIf it opens the BuilderTrac app instead, press and hold the link and choose Open in Safari.\n\nKeep this link private. Anyone who has it can open the project.\n\n— BuilderTrac`,
         });
       } catch (mailError: any) {
         // The link is already created; the caller falls back to copying or texting it.

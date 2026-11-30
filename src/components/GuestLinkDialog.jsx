@@ -149,13 +149,15 @@ export default function GuestLinkDialog({ open, onClose, scope }) {
       const url = guestUrl(token);
 
       let emailed = false;
+      let reason = null;
       if (values.guest_email.trim()) {
         try {
-          await base44.functions.invoke("sendAppEmail", { action: "share_invite", token });
-          emailed = true;
+          const { data } = await base44.functions.invoke("sendAppEmail", { action: "share_invite", token });
+          emailed = !!data?.emailed;
+          reason = data?.reason || null;
         } catch { /* fall back to copy/share below */ }
       }
-      return { url, emailed, name: values.guest_name.trim() || values.guest_email.trim() };
+      return { url, emailed, reason, name: values.guest_name.trim() || values.guest_email.trim() };
     },
     onSuccess: (res) => {
       setCreated(res);
@@ -163,6 +165,7 @@ export default function GuestLinkDialog({ open, onClose, scope }) {
       qc.invalidateQueries({ queryKey: ["share-links"] });
       refetch();
       if (res.emailed) toast.success("Link emailed");
+      else if (res.reason === "recipient_not_saved") toast.message("Link created", { description: "Only people in your Contacts can be emailed. Copy or text the link below." });
       else toast.message("Link created", { description: "Copy it or send it by text below." });
     },
     onError: () => toast.error("Couldn't create the link. Please try again."),
