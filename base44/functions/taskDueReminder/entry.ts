@@ -16,15 +16,12 @@ Deno.serve(async (req) => {
     const todayStr = today.toISOString().split('T')[0];
     const in2DaysStr = in2Days.toISOString().split('T')[0];
 
-    // Get all incomplete tasks with due dates in the next 2 days
-    const tasks = await base44.asServiceRole.entities.Task.list();
-    const dueSoonTasks = tasks.filter(t =>
-      !t.completed &&
-      t.due_date &&
-      t.due_date >= todayStr &&
-      t.due_date <= in2DaysStr &&
-      !t.reminder_sent
-    );
+    // Only the tasks due in the next two days are read, instead of every task in the app.
+    const dueSoonTasks = await base44.asServiceRole.entities.Task.filter({
+      completed: false,
+      reminder_sent: { $ne: true },
+      due_date: { $gte: todayStr, $lte: in2DaysStr },
+    }, 'due_date', 500);
 
     if (dueSoonTasks.length === 0) {
       return Response.json({ message: 'No upcoming due tasks found.' });
@@ -37,7 +34,11 @@ Deno.serve(async (req) => {
       byProject[task.project_id].push(task);
     }
 
-    const projects = await base44.asServiceRole.entities.Project.list();
+    // Only the projects that actually have a task due are read.
+    const projectIds = Object.keys(byProject);
+    const projects = projectIds.length
+      ? await base44.asServiceRole.entities.Project.filter({ id: { $in: projectIds } })
+      : [];
     const projectMap = Object.fromEntries(projects.map(p => [p.id, p]));
 
     let emailsSent = 0;

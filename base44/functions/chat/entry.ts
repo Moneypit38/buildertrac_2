@@ -64,10 +64,13 @@ Deno.serve(async (req) => {
     const isOwners = (r: any) => r && (r.created_by_id === ownerId || r.owner_id === ownerId);
 
     // ----- Rooms and people this person can reach -----
+    // Only this account's own records are read, so the amount of work stays the same however
+    // many accounts the app has.
+    const owned = { $or: [{ created_by_id: ownerId }, { owner_id: ownerId }] };
     const [allLinks, allProjects, allPortfolios] = await Promise.all([
-      db.ShareLink.list('-created_date', 1000),
-      db.Project.list('-created_date', 1000),
-      db.Portfolio.list('-created_date', 1000),
+      db.ShareLink.filter(owned, '-created_date', 1000),
+      db.Project.filter(owned, '-created_date', 1000),
+      db.Portfolio.filter(owned, '-created_date', 1000),
     ]);
     const links = allLinks.filter((l: any) => isOwners(l) && l.active !== false && l.role !== 'customer' && !(l.expires_at && l.expires_at < today));
     const projects = allProjects.filter(isOwners);

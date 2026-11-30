@@ -189,9 +189,9 @@ Deno.serve(async (req) => {
       // Project managers see the customer / team-member links for their portfolio (never other PM links).
       let links: any[] = [];
       if (isPM) {
-        const all = await db.ShareLink.list();
+        const all = await db.ShareLink.filter({ $or: [{ created_by_id: ownerId }, { owner_id: ownerId }] });
         links = all
-          .filter((l: any) => isOwners(l) && l.role !== 'project_manager' &&
+          .filter((l: any) => l.role !== 'project_manager' &&
             ((l.scope === 'portfolio' && l.portfolio_name === link.portfolio_name) ||
              (l.scope === 'project' && projectIds.has(l.project_id))))
           .map((l: any) => ({

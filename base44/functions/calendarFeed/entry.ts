@@ -47,10 +47,13 @@ Deno.serve(async (req) => {
     const ownerId = feed?.created_by_id;
     if (!feed || !ownerId) return new Response('Not found', { status: 404 });
 
+    // Only this owner's records are read, so the feed stays complete however many accounts the
+    // app has.
+    const owned = { $or: [{ created_by_id: ownerId }, { owner_id: ownerId }] };
     const [tasks, appts, projects] = await Promise.all([
-      db.Task.list('-created_date', 2000),
-      db.Appointment.list('-created_date', 2000),
-      db.Project.list('-created_date', 1000),
+      db.Task.filter(owned, '-created_date', 2000),
+      db.Appointment.filter(owned, '-created_date', 2000),
+      db.Project.filter(owned, '-created_date', 1000),
     ]);
     const mine = (r: any) => r && (r.created_by_id === ownerId || r.owner_id === ownerId);
     const projName: Record<string, string> = {};
