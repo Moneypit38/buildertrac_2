@@ -24,7 +24,7 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
       let file_url = doc?.file_url;
       if (file) {
         setUploading(true);
-        const res = await base44.integrations.Core.UploadFile({ file });
+        const res = await base44.integrations.Core.UploadPublicFile({ file });
         file_url = res.file_url;
         setUploading(false);
       }

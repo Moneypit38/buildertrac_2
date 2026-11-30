@@ -37,7 +37,7 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
     if (!file) return;
     setLogoUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
       setForm(f => ({ ...f, logo_url: file_url }));
       toast.success("Logo uploaded!");
     } catch {

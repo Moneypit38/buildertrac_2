@@ -23,7 +23,7 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
       let photo_url = photo?.photo_url;
       if (file) {
         setUploading(true);
-        const res = await base44.integrations.Core.UploadFile({ file });
+        const res = await base44.integrations.Core.UploadPublicFile({ file });
         photo_url = res.file_url;
         setUploading(false);
       }
@@ -40,7 +40,7 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const handleAnalyze = async () => {
     if (!file) return;
     setAnalyzing(true);
-    const uploaded = await base44.integrations.Core.UploadFile({ file });
+    const uploaded = await base44.integrations.Core.UploadPublicFile({ file });
     const { data } = await base44.functions.invoke("aiAssist", { action: "photo", file_url: uploaded.file_url });
     setForm(f => ({ ...f, title: data?.title || f.title, description: data?.description || f.description }));
     setAnalyzing(false);
