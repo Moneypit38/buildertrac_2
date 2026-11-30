@@ -11,6 +11,8 @@ import {
 import { toast } from "sonner";
 import ChatHub from "@/components/ChatHub";
 import GuestLogPanel from "@/components/GuestLogPanel";
+import GuestTaskTrac from "@/components/GuestTaskTrac";
+import GuestOrderTrac from "@/components/GuestOrderTrac";
 import { safeFileUrl } from "@/lib/safeUrl";
 import { DeleteButton, AddTaskForm, TaskEditor, ProjectEditor, AddProjectForm, PortfolioEditor, AppointmentsPanel, ShareSection } from "@/components/GuestAdminParts";
 
@@ -159,6 +161,7 @@ function TasksPanel({ project, canEdit, isAdmin, token, reload }) {
 
   return (
     <div className="space-y-2">
+      {isAdmin && <GuestTaskTrac token={token} project={project} reload={reload} />}
       {isAdmin && <AddTaskForm onAdd={(v) => adminDo(token, "addTask", { project_id: project.id, ...v }, "Task added", reload)} />}
       {roots.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">No tasks yet.</p>}
       {roots.map((t) => (
@@ -338,7 +341,7 @@ function MessagesPanel({ project, isAdmin, token, reload, guestName }) {
   );
 }
 
-function ProjectView({ project, role, token, reload, guestName, shareProps }) {
+function ProjectView({ project, portfolio, role, token, reload, guestName, shareProps }) {
   const isAdmin = role === "project_manager";
   const isTeam = role === "team_member" || isAdmin;
   const tabs = [
@@ -363,6 +366,11 @@ function ProjectView({ project, role, token, reload, guestName, shareProps }) {
             onSave={(v) => adminDo(token, "updateProject", { project_id: project.id, ...v }, "Project saved", reload)}
             onDelete={() => adminDo(token, "deleteProject", { project_id: project.id }, "Project deleted", reload)}
           />
+        )}
+        {isAdmin && (
+          <div className="mt-2">
+            <GuestOrderTrac token={token} project={project} portfolio={portfolio} guestName={guestName} />
+          </div>
         )}
         {isAdmin && shareProps && (
           <div className="mt-2"><ShareSection {...shareProps} defaultProjectId={project.id} /></div>
@@ -590,7 +598,7 @@ export default function GuestPortal({ embedded = false }) {
         )}
 
         {selected && (
-          <ProjectView key={selected.id} project={selected} role={data.role} token={token} reload={load} guestName={data.guest_name} shareProps={shareProps} />
+          <ProjectView key={selected.id} project={selected} portfolio={data.portfolio} role={data.role} token={token} reload={load} guestName={data.guest_name} shareProps={shareProps} />
         )}
       </main>
 

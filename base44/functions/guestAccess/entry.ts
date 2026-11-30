@@ -1,5 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { resolveShareLinkOwner } from '../../shared/shareLinkOwner.ts';
+import { consumeAiQuota } from '../../shared/aiUsage.ts';
+import { ORDER_SCHEMA, TASK_LIST_SCHEMA, orderPrompt, taskListPrompt } from '../../shared/aiPrompts.ts';
 
 // Guest access for BuilderTrac share links (no account, no payment).
 //
@@ -140,7 +142,13 @@ Deno.serve(async (req) => {
           status: p.status,
           portfolio: p.portfolio,
           description: p.description,
-          ...(isPM ? { budget_total: p.budget_total || 0, budget_spent: p.budget_spent || 0 } : {}),
+          ...(isPM ? {
+            budget_total: p.budget_total || 0,
+            budget_spent: p.budget_spent || 0,
+            inside_sales_name: p.inside_sales_name || '',
+            inside_sales_phone: p.inside_sales_phone || '',
+            inside_sales_email: p.inside_sales_email || '',
+          } : {}),
           tasks: tasks.map((t: any) => ({
             id: t.id, title: t.title, description: t.description, status: t.status,
             priority: t.priority, due_date: t.due_date, completed: !!t.completed,
@@ -182,6 +190,9 @@ Deno.serve(async (req) => {
             name: pf.name, description: pf.description || '', contact_name: pf.contact_name || '',
             contact_email: pf.contact_email || '', contact_phone: pf.contact_phone || '',
             business_address: pf.business_address || '',
+            inside_sales_name: pf.inside_sales_name || '',
+            inside_sales_phone: pf.inside_sales_phone || '',
+            inside_sales_email: pf.inside_sales_email || '',
           };
         }
       }
@@ -261,6 +272,79 @@ Deno.serve(async (req) => {
     // Project-manager-only actions (never reach outside the portfolio on the link)
     if (isPM) {
       const portfolioName = link.portfolio_name;
+      const scopedProject = () => projects.find((p: any) => p.id === projectId);
+
+      // ----- TASKTRAC and FASTRAC: the same AI the app gives the account owner, limited
+      // to the projects on this link and charged to the account's daily allowance -----
+      if (action === 'aiTasks') {
+        if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+        if (!(await consumeAiQuota(db, ownerId))) return json({ error: 'ai_limit' }, 429);
+        const context = clean(body.context, 1000);
+        if (!context) return json({ error: 'empty' }, 400);
+        const existing = (Array.isArray(body.existing_tasks) ? body.existing_tasks : [])
+          .map((t: unknown) => clean(t, 120)).filter(Boolean).slice(0, 40);
+        const result: any = await base44.asServiceRole.integrations.Core.InvokeLLM({
+          prompt: taskListPrompt({ projectName: scopedProject()?.name || '', context, existing }),
+          response_json_schema: TASK_LIST_SCHEMA,
+        });
+        const tasks = Array.isArray(result?.tasks) ? result.tasks : [];
+        return json({
+          tasks: tasks.slice(0, 12).map((t: any) => ({
+            title: clean(t?.title, 200),
+            description: clean(t?.description, 1000),
+            priority: ['high', 'medium', 'low'].includes(t?.priority) ? t.priority : 'medium',
+            subtasks: (Array.isArray(t?.subtasks) ? t.subtasks : []).map((s: unknown) => clean(s, 200)).filter(Boolean).slice(0, 10),
+          })).filter((t: any) => t.title),
+        });
+      }
+
+      if (action === 'addTasks') {
+        if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+        if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
+        const groups = (Array.isArray(body.groups) ? body.groups : []).slice(0, 12);
+        let added = 0;
+        for (const g of groups) {
+          const title = clean(g?.title, 200);
+          if (!title) continue;
+          const parent = await db.Task.create({
+            title,
+            description: clean(g?.description, 1000),
+            project_id: projectId,
+            status: 'Not Started',
+            priority: ['high', 'medium', 'low'].includes(g?.priority) ? g.priority : 'medium',
+            completed: false,
+            owner_id: ownerId,
+          });
+          added += 1;
+          const steps = (Array.isArray(g?.subtasks) ? g.subtasks : [])
+            .map((s: unknown) => clean(s, 200)).filter(Boolean).slice(0, 10);
+          for (const step of steps) {
+            await db.Task.create({
+              title: step,
+              project_id: projectId,
+              parent_task_id: parent.id,
+              section: 'today',
+              status: 'Not Started',
+              completed: false,
+              owner_id: ownerId,
+            });
+            added += 1;
+          }
+        }
+        return json({ ok: true, added });
+      }
+
+      if (action === 'aiOrder') {
+        if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+        if (!(await consumeAiQuota(db, ownerId))) return json({ error: 'ai_limit' }, 429);
+        const text = clean(body.text, 3000);
+        if (!text) return json({ error: 'empty' }, 400);
+        const result: any = await base44.asServiceRole.integrations.Core.InvokeLLM({
+          prompt: orderPrompt({ projectName: scopedProject()?.name || '', text }),
+          response_json_schema: ORDER_SCHEMA,
+        });
+        return json({ items: clean(result?.items, 3000) });
+      }
 
       if (action === 'updatePortfolio') {
         const pf = await getPortfolio();
