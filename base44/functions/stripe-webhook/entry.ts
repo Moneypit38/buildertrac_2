@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
 
   console.log('Stripe webhook event:', event.type);
 
-  // We just log the events for now — status is checked live via getSubscriptionStatus
+  // In-app payments are not used (the app is sold once through the App Store); events are only logged.
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     console.log('Checkout completed for portfolio:', session.metadata?.portfolio_id);

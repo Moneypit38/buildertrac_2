@@ -11,7 +11,6 @@ import { base44 } from "@/api/base44Client";
 import { motion, AnimatePresence } from "framer-motion";
 import { markViewed, getLastViewed } from "../hooks/useLastViewed";
 import { ViewedContext, isUnseenRecent, useSeenIds } from "../lib/viewedContext";
-import SubscriptionGate from "./SubscriptionGate";
 import SettingsSheet from "./SettingsSheet";
 import PartnerLogo from "./PartnerLogo";
 import SiteFooter from "./SiteFooter";
@@ -154,8 +153,7 @@ export default function Layout() {
             <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
           </div>
         )}
-        <SubscriptionGate>
-          {/* Tab pages — lazily mounted on first visit, then kept alive (hidden) */}
+        {/* Tab pages — lazily mounted on first visit, then kept alive (hidden) */}
           {navItems.map(({ path, Component }) => (
             mountedTabs.has(path) ? (
               <div key={path} className={onTab && activeTab === path ? "block" : "hidden"}>
@@ -178,7 +176,6 @@ export default function Layout() {
               </motion.div>
             </AnimatePresence>
           )}
-        </SubscriptionGate>
         {!isChildRoute && <SiteFooter />}
       </main>
 
