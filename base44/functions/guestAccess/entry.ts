@@ -456,7 +456,9 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'addLog') {
-      if (!isTeam) return json({ error: 'not_allowed' }, 403);
+      // The job log is the owner's and project manager's record of what happened on the job.
+      // Team members can read it, but only a project manager can add an entry.
+      if (!isPM) return json({ error: 'not_allowed' }, 403);
       if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
       if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
       const summary = clean(body.summary, 4000);

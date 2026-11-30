@@ -385,7 +385,7 @@ function ProjectView({ project, role, token, reload, guestName, shareProps }) {
         <div className="space-y-5">
           <GuestLogPanel
             project={project}
-            canAdd={isTeam}
+            canAdd={isAdmin}
             canDelete={isAdmin}
             onAdd={(v) => adminDo(token, "addLog", { project_id: project.id, ...v }, "Logged", reload)}
             onDelete={(id) => adminDo(token, "deleteLog", { record_id: id }, "Entry deleted", reload)}
