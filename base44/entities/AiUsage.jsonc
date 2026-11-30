@@ -1,0 +1,36 @@
+{
+  "name": "AiUsage",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Account the AI requests belong to"
+    },
+    "day": {
+      "type": "string",
+      "description": "Day the count belongs to, YYYY-MM-DD"
+    },
+    "count": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "user_id",
+    "day"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "__none__"
+    },
+    "read": {
+      "created_by_id": "__none__"
+    },
+    "update": {
+      "created_by_id": "__none__"
+    },
+    "delete": {
+      "created_by_id": "__none__"
+    }
+  }
+}

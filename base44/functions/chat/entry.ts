@@ -125,12 +125,21 @@ Deno.serve(async (req) => {
       return json({ messages: out });
     }
 
+    // Nobody can flood a chat: one sender can post only so many messages a minute.
+    const MAX_MESSAGES_PER_MINUTE = 40;
+    const postingTooFast = async () => {
+      const recent = await db.ChatMessage.filter({ sender_id: me.id }, '-created_date', 50);
+      const cutoff = Date.now() - 60_000;
+      return recent.filter((m: any) => (Date.parse(m.created_date || '') || 0) > cutoff).length >= MAX_MESSAGES_PER_MINUTE;
+    };
+
     // One message to several people: each person gets it as their own private direct message.
     if (action === 'send' && body.kind === 'dm_many') {
       const ids = Array.from(new Set((Array.isArray(body.with_many) ? body.with_many : []).map((x: any) => clean(x, 80)))).slice(0, 50);
       const targets = ids.map((id) => people.find((p: any) => p.id === id)).filter((p: any) => p && p.id !== me.id);
       const content = clean(body.content, 2000);
       if (!targets.length || !content) return json({ error: 'empty' }, 400);
+      if (await postingTooFast()) return json({ error: 'too_fast' }, 429);
       const category = screen(content);
       for (const t of targets as any[]) {
         await db.ChatMessage.create({
@@ -153,6 +162,7 @@ Deno.serve(async (req) => {
       if (!t) return json({ error: 'not_allowed' }, 403);
       const content = clean(body.content, 2000);
       if (!content) return json({ error: 'empty' }, 400);
+      if (await postingTooFast()) return json({ error: 'too_fast' }, 429);
       const category = screen(content);
       const rec = await db.ChatMessage.create({
         owner_id: ownerId, kind: t.kind, room: t.room, thread: t.thread,

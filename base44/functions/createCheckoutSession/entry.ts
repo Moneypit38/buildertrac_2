@@ -9,12 +9,16 @@ Deno.serve(async (req) => {
 
     const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
+    // Where the buyer comes back to: the app's own address, set by the platform on every call.
+    const appUrl = req.headers.get('X-Base44-App-Url');
+    if (!appUrl) return Response.json({ error: 'server_error' }, { status: 500 });
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'subscription',
       line_items: [{ price: 'price_1TyHRnRP0dHkUuN3DmNbhvoJ', quantity: 1 }],
-      success_url: `${Deno.env.get('APP_BASE_URL') || 'https://buildertrac.base44.app'}/?subscription=success`,
-      cancel_url: `${Deno.env.get('APP_BASE_URL') || 'https://buildertrac.base44.app'}/?subscription=cancelled`,
+      success_url: `${appUrl}/?subscription=success`,
+      cancel_url: `${appUrl}/?subscription=cancelled`,
       customer_email: user.email,
       metadata: {
         base44_app_id: Deno.env.get('BASE44_APP_ID'),

@@ -97,6 +97,23 @@ Deno.serve(async (req) => {
     }
     const projectIds = new Set(projects.map((p: any) => p.id));
 
+    // A leaked link can't fill storage or flood the job: one guest can add only so many uploads,
+    // notes and log entries an hour. Reading is never limited.
+    const MAX_GUEST_WRITES_PER_HOUR = 40;
+    const guestWritesThisHour = async () => {
+      const ids = Array.from(projectIds);
+      if (!ids.length) return 0;
+      const since = Date.now() - 60 * 60 * 1000;
+      const [photos, docs, notes, logs] = await Promise.all([
+        db.SitePhoto.filter({ project_id: { $in: ids }, uploaded_by_guest: guestLabel }),
+        db.Document.filter({ project_id: { $in: ids }, uploaded_by_guest: guestLabel }),
+        db.Note.filter({ project_id: { $in: ids }, author_name: guestLabel }),
+        db.LogEntry.filter({ project_id: { $in: ids }, author_name: guestLabel }),
+      ]);
+      return [...photos, ...docs, ...notes, ...logs]
+        .filter((r: any) => (Date.parse(r.created_date || '') || 0) > since).length;
+    };
+
     // The portfolio record (only used for project managers, to show/edit its details)
     const getPortfolio = async () => {
       if (!link.portfolio_name) return null;
@@ -204,6 +221,7 @@ Deno.serve(async (req) => {
 
     if (action === 'addPhoto' || action === 'addDoc') {
       if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+      if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
       const b64 = String(body.data_base64 || '');
       if (!b64 || b64.length > MAX_BASE64) return json({ error: 'file_too_large' }, 413);
       const fileName = clean(body.file_name, 120) || 'upload';
@@ -424,6 +442,7 @@ Deno.serve(async (req) => {
     if (action === 'addNote') {
       if (!isTeam) return json({ error: 'not_allowed' }, 403);
       if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+      if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
       const content = clean(body.content, 2000);
       if (!content) return json({ error: 'empty' }, 400);
       const rec = await db.Note.create({
@@ -439,6 +458,7 @@ Deno.serve(async (req) => {
     if (action === 'addLog') {
       if (!isTeam) return json({ error: 'not_allowed' }, 403);
       if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
+      if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
       const summary = clean(body.summary, 4000);
       if (!summary) return json({ error: 'empty' }, 400);
       const types = ['Call', 'Meeting', 'Site visit', 'Text/Email', 'Decision'];

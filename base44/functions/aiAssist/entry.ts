@@ -19,6 +19,20 @@ export default async function (req: Request): Promise<Response> {
 
     const body = await req.json().catch(() => ({}));
     const action = clean(body.action, 40);
+    if (!['tasks', 'order', 'photo', 'company'].includes(action)) {
+      return Response.json({ error: 'unknown_action' }, { status: 400 });
+    }
+
+    // Each account gets a daily allowance of AI requests, so one account can't run up the bill.
+    const DAILY_LIMIT = 60;
+    const day = new Date().toISOString().slice(0, 10);
+    const usage = base44.asServiceRole.entities.AiUsage;
+    const [today] = await usage.filter({ user_id: user.id, day });
+    if ((today?.count || 0) >= DAILY_LIMIT) {
+      return Response.json({ error: 'daily_limit' }, { status: 429 });
+    }
+    if (today) await usage.update(today.id, { count: (today.count || 0) + 1 });
+    else await usage.create({ user_id: user.id, day, count: 1 });
 
     if (action === 'tasks') {
       const projectName = clean(body.project_name, 200);
