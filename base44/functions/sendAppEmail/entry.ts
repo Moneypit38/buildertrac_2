@@ -15,8 +15,10 @@ const clean = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
 // caller-supplied name can't add sections or links of its own to the mail.
 const plain = (v: unknown, max: number) =>
   String(v ?? '').replace(/[<>\r\n\t\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-// One account can send a limited number of invites a day, and not repeat the same link at once.
+// One account can send a limited number of invites a day, to a limited number of addresses,
+// and not repeat the same link at once.
 const MAX_INVITES_PER_DAY = 25;
+const MAX_INVITES_PER_RECIPIENT = 3;
 const INVITE_COOLDOWN_MS = 60_000;
 // The public deletion page can't require sign-in, so it is throttled instead: one request per
 // address per day, and a cap on the total sent to support per hour.
@@ -71,35 +73,54 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'not_allowed' }, { status: 403 });
       }
 
+      // The link's own name fields are written by whoever created the link, so they are never
+      // used as mail wording. The mail only goes out when the project or portfolio the link
+      // points at is really owned by the caller, and its name comes from that stored record.
+      const owns = (rec: any) => !!rec && (rec.created_by_id === user.id || rec.owner_id === user.id);
+      let label = '';
+      if (link.scope === 'project' && link.project_id) {
+        const proj = await db.Project.get(link.project_id).catch(() => null);
+        if (!owns(proj)) return Response.json({ error: 'not_allowed' }, { status: 403 });
+        label = plain(proj.name, 200);
+      } else {
+        const portfolio = link.portfolio_id
+          ? await db.Portfolio.get(link.portfolio_id).catch(() => null)
+          : (await db.Portfolio.filter({ name: clean(link.portfolio_name, 200) })).find((p: any) => p.created_by_id === user.id) || null;
+        if (!owns(portfolio)) return Response.json({ error: 'not_allowed' }, { status: 403 });
+        label = plain(portfolio.name, 200);
+      }
+      label = label || 'a project';
+
       // This app's mail must not work as a relay: cap the invites one account sends in a day,
-      // and don't send the same link again within a minute.
-      const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      // cap how many go to the same address, and don't send the same link again within a minute.
+      const to = clean(link.guest_email, 200).toLowerCase();
+      if (!EMAIL_RE.test(to)) return Response.json({ error: 'bad_email' }, { status: 400 });
+
+      const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+      const since = new Date(dayAgo).toISOString();
       const mine = await db.ShareLink.filter({ created_by_id: user.id });
       if (mine.filter((l: any) => String(l.created_date || '') >= since).length > MAX_INVITES_PER_DAY) {
+        return Response.json({ error: 'rate_limited' }, { status: 429 });
+      }
+      const sentToSameAddress = mine.filter((l: any) =>
+        String(l.guest_email || '').trim().toLowerCase() === to &&
+        (Date.parse(l.invite_sent_at || '') || 0) > dayAgo
+      ).length;
+      if (sentToSameAddress >= MAX_INVITES_PER_RECIPIENT) {
         return Response.json({ error: 'rate_limited' }, { status: 429 });
       }
       if (Date.now() - (Date.parse(link.invite_sent_at || '') || 0) < INVITE_COOLDOWN_MS) {
         return Response.json({ error: 'rate_limited' }, { status: 429 });
       }
 
-      const to = clean(link.guest_email, 200).toLowerCase();
-      if (!EMAIL_RE.test(to)) return Response.json({ error: 'bad_email' }, { status: 400 });
-
-      let label = plain(link.portfolio_name, 200);
-      if (link.scope === 'project' && link.project_id) {
-        const proj = await db.Project.get(link.project_id).catch(() => null);
-        if (proj?.name) label = plain(proj.name, 200);
-      }
-      label = label || 'a project';
-
       const guestName = plain(link.guest_name, 80);
-      const ownerName = plain(link.owner_name || user.full_name || user.email, 120) || 'Your contractor';
+      const ownerName = plain(user.full_name || user.email, 120) || 'Your contractor';
 
       try {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to,
-          subject: `${ownerName} shared ${label} with you on BuilderTrac`,
-          body: `Hi${guestName ? ' ' + guestName : ''},\n\n${ownerName} has shared ${label} with you on BuilderTrac.\n\nOpen it here — no account or sign-up needed:\n${PUBLIC_URL}/g/${token}\n\nIf it opens the BuilderTrac app instead, press and hold the link and choose Open in Safari.\n\nKeep this link private. Anyone who has it can open the project.\n\n— BuilderTrac`,
+          subject: `${ownerName} shared a project with you on BuilderTrac`,
+          body: `Hi${guestName ? ' ' + guestName : ''},\n\n${ownerName} has shared "${label}" with you on BuilderTrac.\n\nOpen it here — no account or sign-up needed:\n${PUBLIC_URL}/g/${token}\n\nIf it opens the BuilderTrac app instead, press and hold the link and choose Open in Safari.\n\nKeep this link private. Anyone who has it can open the project.\n\n— BuilderTrac`,
         });
       } catch (mailError: any) {
         // The link is already created; the caller falls back to copying or texting it.

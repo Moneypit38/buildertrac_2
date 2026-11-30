@@ -1,16 +1,5 @@
 {
   "name": "Task Status Change Notification",
-  "description": "Emails all project members when a task's status is updated.",
-  "trigger": {
-    "condition": "${ (.trigger.changed_fields | index(\"status\") != null) }",
-    "config": {
-      "trigger_type": "entity",
-      "events": [
-        "update"
-      ],
-      "entity_name": "Task"
-    }
-  },
   "definition": {
     "do": [
       {
@@ -18,9 +7,6 @@
           "call": "invoke_backend_function",
           "then": "end",
           "with": {
-            "args": {
-              "automation_secret": "ba0b25c1061e83f07fc1b9263a3e736408785b906c05c951"
-            },
             "function_name": "taskStatusChanged"
           }
         }
@@ -33,6 +19,17 @@
       "version": "1.0"
     }
   },
+  "trigger": {
+    "condition": "${ (.trigger.changed_fields | index(\"status\") != null) }",
+    "config": {
+      "trigger_type": "entity",
+      "events": [
+        "update"
+      ],
+      "entity_name": "Task"
+    }
+  },
+  "description": "Emails all project members when a task's status is updated.",
   "x-base44-migrated-from-automation": {
     "legacy_payload_function": "taskStatusChanged"
   }

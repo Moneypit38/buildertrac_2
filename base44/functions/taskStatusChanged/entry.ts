@@ -3,18 +3,14 @@ import { notificationRecipients, plain } from '../../shared/taskNotifications.ts
 
 Deno.serve(async (req) => {
   try {
-    // Verify the request comes from the Base44 internal automation system
-    const secret = Deno.env.get('AUTOMATION_SECRET');
-    if (!secret) {
-      return Response.json({ error: 'Server misconfiguration: AUTOMATION_SECRET not set' }, { status: 500 });
-    }
+    // Started by the task status workflow, which runs as an app admin. This URL is public, so
+    // the caller is verified from the signed-in session and the admin role, not a shared secret.
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch(() => null);
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
+
     const body = await req.json().catch(() => ({}));
-    // The workflow runner cannot set headers, so it passes the shared secret in the body.
-    const given = req.headers.get('x-automation-secret') ?? body?.automation_secret;
-    if (given !== secret) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
     const { data: task, old_data: oldTask } = body;
 

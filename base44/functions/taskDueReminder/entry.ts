@@ -3,15 +3,12 @@ import { notificationRecipients, plain } from '../../shared/taskNotifications.ts
 
 Deno.serve(async (req) => {
   try {
-    // The workflow runner cannot set headers, so it passes the shared secret in the body.
-    const secret = Deno.env.get('AUTOMATION_SECRET');
-    const input = await req.json().catch(() => ({}));
-    const given = req.headers.get('x-automation-secret') ?? input?.automation_secret;
-    if (!secret || given !== secret) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
+    // Only the workflow runner (an app admin) may start this. The URL is public, so the caller
+    // is verified from the signed-in session instead of a shared secret.
     const base44 = createClientFromRequest(req);
+    const user = await base44.auth.me().catch(() => null);
+    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return Response.json({ error: 'Forbidden' }, { status: 403 });
 
     const today = new Date();
     const in2Days = new Date(today);
