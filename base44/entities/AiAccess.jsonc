@@ -1,0 +1,44 @@
+{
+  "name": "AiAccess",
+  "type": "object",
+  "properties": {
+    "email": {
+      "type": "string",
+      "description": "Email of the account allowed to use the AI features"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name shown in the AI access list"
+    },
+    "approved": {
+      "type": "boolean",
+      "default": true,
+      "description": "Off means the account can no longer use AI"
+    }
+  },
+  "required": [
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

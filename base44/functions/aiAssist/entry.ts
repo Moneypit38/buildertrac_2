@@ -18,6 +18,16 @@ export default async function (req: Request): Promise<Response> {
     const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
     if (!user) return Response.json({ error: 'unauthorized' }, { status: 401 });
 
+    // Every AI call costs the owner money, so only approved accounts may use it.
+    // The app owner (admin) always passes; anyone else needs an entry in AI access.
+    if (user.role !== 'admin') {
+      const email = String(user.email || '').trim().toLowerCase();
+      const allowed = email
+        ? await base44.asServiceRole.entities.AiAccess.filter({ email, approved: true })
+        : [];
+      if (!allowed?.length) return Response.json({ error: 'ai_not_enabled' }, { status: 403 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const action = clean(body.action, 40);
     if (!['tasks', 'order', 'photo', 'company'].includes(action)) {

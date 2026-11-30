@@ -7,6 +7,7 @@ import { Sparkles, Plus, Loader2, CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AutoTrac } from "@/components/FastTrac";
 import { celebrate } from "@/lib/celebrate";
+import { toast } from "sonner";
 
 export default function AITaskGenerator({ projectId, projectName }) {
   const qc = useQueryClient();
@@ -45,14 +46,21 @@ export default function AITaskGenerator({ projectId, projectName }) {
     if (!prompt.trim() && !projectName) return;
     setGenerating(true);
     setGeneratedTasks(null);
-    const { data } = await base44.functions.invoke("aiAssist", {
-      action: "tasks",
-      project_name: projectName || "",
-      context: prompt || "",
-      existing_tasks: (qc.getQueryData(["tasks", projectId]) || []).map((t) => t.title),
-    });
-    setGenerating(false);
-    setGeneratedTasks(data?.tasks || []);
+    try {
+      const { data } = await base44.functions.invoke("aiAssist", {
+        action: "tasks",
+        project_name: projectName || "",
+        context: prompt || "",
+        existing_tasks: (qc.getQueryData(["tasks", projectId]) || []).map((t) => t.title),
+      });
+      setGeneratedTasks(data?.tasks || []);
+    } catch (err) {
+      toast.error(err?.response?.data?.error === "ai_not_enabled"
+        ? "AI isn't turned on for this account yet."
+        : "Couldn't build the task list. Try again.");
+    } finally {
+      setGenerating(false);
+    }
   };
 
   const priorityColors = { high: "text-red-400", medium: "text-yellow-400", low: "text-green-400" };

@@ -40,11 +40,18 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const handleAnalyze = async () => {
     if (!file) return;
     setAnalyzing(true);
-    const uploaded = await base44.integrations.Core.UploadPublicFile({ file });
-    const { data } = await base44.functions.invoke("aiAssist", { action: "photo", file_url: uploaded.file_url });
-    setForm(f => ({ ...f, title: data?.title || f.title, description: data?.description || f.description }));
-    setAnalyzing(false);
-    toast.success("Photo analyzed!");
+    try {
+      const uploaded = await base44.integrations.Core.UploadPublicFile({ file });
+      const { data } = await base44.functions.invoke("aiAssist", { action: "photo", file_url: uploaded.file_url });
+      setForm(f => ({ ...f, title: data?.title || f.title, description: data?.description || f.description }));
+      toast.success("Photo analyzed!");
+    } catch (err) {
+      toast.error(err?.response?.data?.error === "ai_not_enabled"
+        ? "AI isn't turned on for this account yet."
+        : "Couldn't analyze that photo.");
+    } finally {
+      setAnalyzing(false);
+    }
   };
 
   const handleSubmit = (e) => {
