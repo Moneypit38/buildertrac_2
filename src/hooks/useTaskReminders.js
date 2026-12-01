@@ -29,7 +29,7 @@ export default function useTaskReminders() {
       );
 
       for (const task of dueSoon) {
-        // Mark reminder sent only — email dispatch is handled server-side by the taskDueReminder scheduled function
+        // Mark reminder sent only — email dispatch is handled server-side by the sendTaskDueReminders scheduled function
         await base44.entities.Task.update(task.id, { reminder_sent: true });
       }
     }

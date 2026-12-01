@@ -1,24 +1,4 @@
 {
-  "name": "Daily Task Due Date Reminders",
-  "definition": {
-    "do": [
-      {
-        "run_function": {
-          "call": "invoke_backend_function",
-          "then": "end",
-          "with": {
-            "function_name": "taskDueReminder"
-          }
-        }
-      }
-    ],
-    "document": {
-      "dsl": "1.0.0",
-      "name": "daily_task_due_date_reminders",
-      "namespace": "base44",
-      "version": "1.0"
-    }
-  },
   "trigger": {
     "condition": null,
     "config": {
@@ -36,7 +16,30 @@
       "ends_after_count": null
     }
   },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "daily_task_due_date_reminders",
+      "namespace": "base44",
+      "version": "1.0"
+    },
+    "do": [
+      {
+        "run_function": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "sendTaskDueReminders"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send due date reminders"
+          }
+        }
+      }
+    ]
+  },
   "description": "Runs every morning and emails project members about tasks due within the next 2 days.",
+  "name": "Daily Task Due Date Reminders",
   "x-base44-migrated-from-automation": {
     "legacy_payload_function": "taskDueReminder"
   }

@@ -1,10 +1,10 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { notificationRecipients, plain } from '../../shared/taskNotifications.ts';
 
 Deno.serve(async (req) => {
   try {
-    // Only the workflow runner (an app admin) may start this. The URL is public, so the caller
-    // is verified from the signed-in session instead of a shared secret.
+    // Started by the "Daily Task Due Date Reminders" workflow, which runs as an app admin.
+    // The URL is public, so the caller is verified from the signed-in session and the admin role.
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch(() => null);
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
 
     return Response.json({ message: `Sent ${emailsSent} reminder email(s).`, emailsSent });
   } catch (error) {
-    console.error('taskDueReminder error:', error);
+    console.error('sendTaskDueReminders error:', error);
     return Response.json({ error: 'server_error' }, { status: 500 });
   }
 });
