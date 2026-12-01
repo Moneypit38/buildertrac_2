@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster"
+import { useEffect, useState } from 'react';
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import GuestPortal from './pages/GuestPortal';
 import OrderAck from './pages/OrderAck';
@@ -31,11 +32,21 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import OAuthConsent from './pages/OAuthConsent';
 
+// Sign-in often resolves in a fraction of a second, which made the splash flicker past.
+// Hold it briefly so it reads as a loading screen instead of a blip.
+const SPLASH_MIN_MS = 900;
+
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const [splashDone, setSplashDone] = useState(false);
   useTaskReminders();
 
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  useEffect(() => {
+    const timer = setTimeout(() => setSplashDone(true), SPLASH_MIN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoadingPublicSettings || isLoadingAuth || !splashDone) {
     return <AppLoading />;
   }
 
