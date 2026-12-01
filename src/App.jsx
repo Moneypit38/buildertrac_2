@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { ThemeColorProvider } from '@/lib/ThemeContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ProtectedRoute from '@/components/ProtectedRoute';
+import AppLoading from '@/components/AppLoading';
 import { Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import useTaskReminders from './hooks/useTaskReminders';
@@ -35,11 +36,7 @@ const AuthenticatedApp = () => {
   useTaskReminders();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-      </div>
-    );
+    return <AppLoading />;
   }
 
   // Guest links (/g/<token>) are for people without accounts, so they skip every sign-in check.
