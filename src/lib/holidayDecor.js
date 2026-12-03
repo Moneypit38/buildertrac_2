@@ -37,13 +37,14 @@ const STRIPS = {
   grinch: "repeating-linear-gradient(135deg,#84cc16 0 10px,#ec4899 10px 20px)",
 };
 
-// Bolder looks paint their background with crossed stripes instead of drawings,
-// so the whole app picks up the sweater knit while the cards stay readable.
+// The Ugly Sweater look tiles a real knit pattern (stored publicly in the app's
+// files), dimmed so cards and text stay easy to read over it.
+const SWEATER_TILE = "https://base44.app/api/apps/6a1c6a3340e642df44a0130d/files/mp/public/6a1c6a3340e642df44a0130d/0e1e500d5f51baf896ce70e9fc1beecf_ugly-sweater-knit.jpg";
+
+// Bolder looks paint their background with stripes or the knit tile instead of
+// the faint drawings, so the whole app picks up the sweater while cards stay readable.
 const PATTERNS = {
-  sweater:
-    "repeating-linear-gradient(45deg, rgba(200,16,46,.16) 0 14px, rgba(253,243,216,.05) 14px 28px)," +
-    "repeating-linear-gradient(-45deg, rgba(15,81,50,.16) 0 14px, rgba(0,0,0,0) 14px 28px)," +
-    "repeating-linear-gradient(90deg, rgba(236,72,153,.10) 0 5px, rgba(0,0,0,0) 5px 40px)",
+  sweater: `linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.58)), url("${SWEATER_TILE}")`,
   peppermint:
     "repeating-linear-gradient(45deg, rgba(225,29,72,.15) 0 11px, rgba(255,255,255,.07) 11px 22px)",
   grinch:
@@ -51,7 +52,10 @@ const PATTERNS = {
     "repeating-linear-gradient(-45deg, rgba(236,72,153,.13) 0 15px, rgba(0,0,0,0) 15px 30px)",
 };
 
-const VARS = ["--decor-bg", "--decor-strip", "--decor-strip-h"];
+// Tile size per look; the knit pattern needs a bigger repeat to read as a sweater.
+const SIZES = { sweater: "210px 210px" };
+
+const VARS = ["--decor-bg", "--decor-strip", "--decor-strip-h", "--decor-bg-size"];
 
 export function applyDecor(root, holidayId) {
   const strip = holidayId ? STRIPS[holidayId] : null;
@@ -63,6 +67,8 @@ export function applyDecor(root, holidayId) {
   const bg = PATTERNS[holidayId] || (TILE_PAIRS[holidayId] ? `url("data:image/svg+xml,${encodeURIComponent(buildTile(holidayId))}")` : null);
   if (bg) root.style.setProperty("--decor-bg", bg);
   else root.style.removeProperty("--decor-bg");
+  if (SIZES[holidayId]) root.style.setProperty("--decor-bg-size", SIZES[holidayId]);
+  else root.style.removeProperty("--decor-bg-size");
   if (strip) {
     root.style.setProperty("--decor-strip", strip);
     root.style.setProperty("--decor-strip-h", "5px");
