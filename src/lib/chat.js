@@ -6,20 +6,8 @@ export async function callChat(token, action, extra = {}) {
   return res.data;
 }
 
-const seenKey = (meId, key) => `chatSeen:${meId}:${key}`;
-
-export function markSeen(meId, key, ts) {
-  try { localStorage.setItem(seenKey(meId, key), ts || new Date().toISOString()); } catch { /* ignore */ }
-}
-
-// A conversation is unread when its newest message is from someone else and newer than the last time we opened it.
-export function isUnread(meId, t) {
-  if (!t || t.last_sender_id === meId) return false;
-  try {
-    const seen = localStorage.getItem(seenKey(meId, t.key));
-    return !seen || String(t.last_at) > seen;
-  } catch { return false; }
-}
+// Read state lives on the account (see the chat function's inbox), so a conversation stays
+// read after the app is closed and reopened, and on the person's other devices.
 
 // ---- New-message chime (only while the app is open) ----
 // Phones only allow sound after the person has touched the screen once, so we unlock on the first tap.

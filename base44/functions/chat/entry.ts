@@ -125,6 +125,15 @@ Deno.serve(async (req) => {
         id: m.id, sender_id: m.sender_id, sender_name: m.sender_name, content: m.content,
         created_date: m.created_date, mine: m.sender_id === me.id,
       }));
+      // Opening a conversation marks it read for this person on the account, so the alert
+      // stays gone after closing and reopening the app, and on their other devices.
+      const key = t.kind === 'team' ? `team|${t.room}` : `dm|${t.other.id}`;
+      const newest = out.length ? out[out.length - 1].created_date : '';
+      if (newest) {
+        const prev = (await db.ChatRead.filter({ reader_id: me.id, key }, '-created_date', 1))?.[0];
+        if (!prev) await db.ChatRead.create({ reader_id: me.id, key, seen_at: newest });
+        else if (String(prev.seen_at || '') < String(newest)) await db.ChatRead.update(prev.id, { seen_at: newest });
+      }
       return json({ messages: out });
     }
 
@@ -208,12 +217,20 @@ Deno.serve(async (req) => {
         else if (m.kind === 'dm' && (m.sender_id === me.id || m.recipient_id === me.id)) key = `dm|${m.sender_id === me.id ? m.recipient_id : m.sender_id}`;
         if (key && !latest[key]) latest[key] = { key, last_at: m.created_date, last_sender_id: m.sender_id };
       }
+      // Read state comes from the account, not the device, so it survives a restart.
+      const reads = await db.ChatRead.filter({ reader_id: me.id }, '-created_date', 500);
+      const seenOf: Record<string, string> = {};
+      for (const r of reads) seenOf[r.key] = r.seen_at;
+      const threads = Object.values(latest).map((t: any) => ({
+        ...t,
+        unread: t.last_sender_id !== me.id && (!seenOf[t.key] || String(t.last_at) > String(seenOf[t.key])),
+      }));
       let openFlags = 0;
       if (me.role === 'owner') {
         const flags = await db.ChatFlag.filter({ owner_id: ownerId, resolved: false }, '-created_date', 200);
         openFlags = flags.length;
       }
-      return json({ threads: Object.values(latest), openFlags });
+      return json({ threads, openFlags });
     }
 
     return json({ error: 'unknown_action' }, 400);

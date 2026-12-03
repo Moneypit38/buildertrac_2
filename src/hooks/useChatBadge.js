@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { callChat, isUnread, playChime } from "@/lib/chat";
+import { callChat, playChime } from "@/lib/chat";
 
 let knownUnread = null; // signatures of unread conversations we've already seen (null until the first check)
 
@@ -25,7 +25,7 @@ function useChatState() {
           const inbox = await callChat(token, "inbox");
           if (inbox?.openFlags > 0) { flag = true; sigs.add(`${token || "me"}|flags|${inbox.openFlags}`); }
           for (const t of inbox?.threads || []) {
-            if (isUnread(who.me.id, t)) {
+            if (t.unread) {
               flag = true;
               sigs.add(`${token || "me"}|${t.key}|${t.last_at}`);
               if (t.key.startsWith("dm|")) {

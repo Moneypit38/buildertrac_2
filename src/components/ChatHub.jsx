@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft, Users, Send, Flag, Loader2, Lock, ShieldAlert, Check } from "lucide-react";
 import { toast } from "sonner";
-import { callChat, markSeen, isUnread, playChime } from "@/lib/chat";
+import { callChat, playChime } from "@/lib/chat";
 import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -82,7 +82,7 @@ function Thread({ token, me, target, onBack }) {
         const last = r.messages[r.messages.length - 1];
         if (last && lastIdRef.current && last.id !== lastIdRef.current && !last.mine) playChime();
         if (last) lastIdRef.current = last.id;
-        markSeen(me.id, key, last?.created_date);
+        // The server marks the conversation read when it hands back the messages.
         if (badgeRef.current !== last?.id) { badgeRef.current = last?.id; qc.invalidateQueries({ queryKey: ["chatBadge"] }); } // clears the Home alert right away
       }
     } catch { /* keep what we have */ }
@@ -207,7 +207,7 @@ export default function ChatHub({ token = null, isOwner = false, openDm = null }
 
   if (target) return <Thread token={token} me={who.me} target={target} onBack={() => { setTarget(null); loadInbox(); }} />;
 
-  const unread = (key) => isUnread(who.me.id, inbox.find((t) => t.key === key));
+  const unread = (key) => !!inbox.find((t) => t.key === key)?.unread;
 
   const togglePick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   const sendMany = async () => {
