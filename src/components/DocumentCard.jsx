@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import { safeFileUrl } from "@/lib/safeUrl";
+import { useFileUrl } from "@/lib/fileUrl";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
@@ -21,7 +22,7 @@ function getFileType(url = "") {
 import IconButton from "./IconButton";
 
 function DocViewer({ doc, onClose }) {
-  const fileUrl = safeFileUrl(doc.file_url);
+  const fileUrl = safeFileUrl(useFileUrl(doc.file_url));
   const type = fileUrl ? getFileType(fileUrl) : "other";
   useEffect(() => { markDocSeen(doc.id); }, [doc.id]);
   return (
@@ -84,7 +85,7 @@ export default function DocumentCard({ doc, showProject, canDelete = true }) {
       {viewing && <DocViewer doc={doc} onClose={() => setViewing(false)} />}
       <div
         className="bg-background rounded-xl p-3 border border-border/50 group hover:border-primary/30 transition-all cursor-pointer"
-        onClick={() => safeFileUrl(doc.file_url) && setViewing(true)}
+        onClick={() => doc.file_url && setViewing(true)}
       >
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">

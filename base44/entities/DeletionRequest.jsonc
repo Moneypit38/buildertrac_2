@@ -1,13 +1,19 @@
 {
   "name": "DeletionRequest",
+  "type": "object",
   "properties": {
     "email": {
-      "description": "Email the deletion request was submitted for",
-      "type": "string"
+      "type": "string",
+      "description": "Email the deletion request was submitted for"
     },
     "requested_at": {
-      "description": "ISO timestamp of the request",
-      "type": "string"
+      "type": "string",
+      "description": "ISO timestamp of the request"
+    },
+    "notified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this request has been included in the summary email sent to support"
     }
   },
   "required": [
@@ -26,6 +32,5 @@
     "update": {
       "created_by_id": "__none__"
     }
-  },
-  "type": "object"
+  }
 }

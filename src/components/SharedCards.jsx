@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { toast } from "sonner";
 import PortfolioIcon, { getColor } from "./PortfolioIcon";
 import ProjectCard from "./ProjectCard";
+import FileImage from "@/components/FileImage";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const statusBadgeStyle = (status) => {
@@ -84,7 +85,7 @@ export function SharedPortfolioCards({ shared, refs, highlightedId }) {
             {pfPhotos.length > 0 && (
               <div className="flex gap-1 pt-1">
                 {pfPhotos.slice(0, 3).map((ph, i) => (
-                  <img key={i} src={ph.photo_url} alt="" className="w-full flex-1 h-10 object-cover rounded" style={{ maxWidth: `calc(100% / ${Math.min(pfPhotos.length, 3)})` }} />
+                  <FileImage key={i} src={ph.photo_url} alt="" className="w-full flex-1 h-10 object-cover rounded" style={{ maxWidth: `calc(100% / ${Math.min(pfPhotos.length, 3)})` }} />
                 ))}
               </div>
             )}

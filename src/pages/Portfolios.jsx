@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSharedJobs } from "@/hooks/useSharedJobs";
 import { SharedPortfolioCards } from "@/components/SharedCards";
+import FileImage from "@/components/FileImage";
 import AddSharedJobDialog from "@/components/SharedWithMe";
 import RowMenu from "@/components/RowMenu";
 import { deletePortfolioCascade, portfolioWarning } from "@/lib/projectCleanup";
@@ -369,7 +370,7 @@ export default function Portfolios() {
                     {pfPhotos.length > 0 && (
                       <div className="flex gap-1 pt-1">
                         {pfPhotos.slice(0, 3).map((ph, i) => (
-                          <img key={i} src={ph.photo_url} alt="" className="w-full flex-1 h-10 object-cover rounded" style={{ maxWidth: `calc(100% / ${Math.min(pfPhotos.length, 3)})` }} />
+                          <FileImage key={i} src={ph.photo_url} alt="" className="w-full flex-1 h-10 object-cover rounded" style={{ maxWidth: `calc(100% / ${Math.min(pfPhotos.length, 3)})` }} />
                         ))}
                       </div>
                     )}

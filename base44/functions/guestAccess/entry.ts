@@ -52,6 +52,20 @@ function toFile(b64: string, name: string, type: string): File {
   return new File([bytes], name, { type });
 }
 
+// Files uploaded through a share link are stored privately, so the guest view needs a
+// temporary link to show one. Links that are already public pass straight through.
+async function signedFile(base44: any, value: unknown): Promise<string> {
+  const v = String(value ?? '');
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  try {
+    const res = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({ file_uri: v, expires_in: 3600 });
+    return res?.signed_url || '';
+  } catch (_e) {
+    return '';
+  }
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -154,15 +168,15 @@ Deno.serve(async (req) => {
             priority: t.priority, due_date: t.due_date, completed: !!t.completed,
             assigned_to: t.assigned_to || '', parent_task_id: t.parent_task_id || null,
           })),
-          photos: photos.map((x: any) => ({
-            id: x.id, title: x.title, description: x.description, photo_url: x.photo_url,
+          photos: await Promise.all(photos.map(async (x: any) => ({
+            id: x.id, title: x.title, description: x.description, photo_url: await signedFile(base44, x.photo_url),
             created_date: x.created_date, uploaded_by_guest: x.uploaded_by_guest || null,
-          })),
-          docs: docs.map((x: any) => ({
-            id: x.id, name: x.name, category: x.category, version: x.version, file_url: x.file_url,
+          }))),
+          docs: await Promise.all(docs.map(async (x: any) => ({
+            id: x.id, name: x.name, category: x.category, version: x.version, file_url: await signedFile(base44, x.file_url),
             description: x.description, size: x.size, created_date: x.created_date,
             uploaded_by_guest: x.uploaded_by_guest || null,
-          })),
+          }))),
           notes: notes.map((n: any) => ({
             id: n.id, content: n.content, author_name: n.author_name,
             author_email: n.author_email, created_date: n.created_date,
@@ -240,33 +254,33 @@ Deno.serve(async (req) => {
 
       if (action === 'addPhoto') {
         if (!mime.startsWith('image/')) return json({ error: 'images_only' }, 400);
-        const up = await base44.asServiceRole.integrations.Core.UploadFile({ file: toFile(b64, fileName, mime) });
+        const up = await base44.asServiceRole.integrations.Core.UploadPrivateFile({ file: toFile(b64, fileName, mime) });
         const rec = await db.SitePhoto.create({
           title: clean(body.title, 120) || 'Photo from ' + guestLabel,
           description: clean(body.description, 500),
-          photo_url: up.file_url,
+          photo_url: up.file_uri,
           project_id: projectId,
           owner_id: ownerId,
           uploaded_by_guest: guestLabel,
         });
-        return json({ ok: true, id: rec.id, photo_url: up.file_url });
+        return json({ ok: true, id: rec.id, photo_url: await signedFile(base44, up.file_uri) });
       }
 
       if (!DOC_EXT.test(fileName) && !mime.startsWith('image/')) return json({ error: 'file_type_not_allowed' }, 400);
-      const up = await base44.asServiceRole.integrations.Core.UploadFile({ file: toFile(b64, fileName, mime) });
+      const up = await base44.asServiceRole.integrations.Core.UploadPrivateFile({ file: toFile(b64, fileName, mime) });
       const category = DOC_CATEGORIES.includes(body.category) ? body.category : 'Plans';
       const rec = await db.Document.create({
         name: clean(body.name, 120) || fileName,
         category,
         version: 1,
-        file_url: up.file_url,
+        file_url: up.file_uri,
         description: clean(body.description, 500),
         size: `${Math.max(1, Math.round((b64.length * 0.75) / 1024))} KB`,
         project_id: projectId,
         owner_id: ownerId,
         uploaded_by_guest: guestLabel,
       });
-      return json({ ok: true, id: rec.id, file_url: up.file_url });
+      return json({ ok: true, id: rec.id, file_url: await signedFile(base44, up.file_uri) });
     }
 
     // Project-manager-only actions (never reach outside the portfolio on the link)

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Camera } from "lucide-react";
 import { PhotoExpanded } from "./PhotoGrid";
+import FileImage from "@/components/FileImage";
 
 export default function ProjectPhotoStrip({ photos = [], projectName }) {
   const [selected, setSelected] = useState(null);
@@ -26,7 +27,7 @@ export default function ProjectPhotoStrip({ photos = [], projectName }) {
               onClick={() => setSelected(p)}
               className="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-accent hover:ring-2 hover:ring-primary/50 transition-all active:scale-95"
             >
-              <img src={p.photo_url} alt={p.title} className="w-full h-full object-cover" />
+              <FileImage src={p.photo_url} alt={p.title} className="w-full h-full object-cover" />
             </button>
           ))}
           {extra > 0 && (

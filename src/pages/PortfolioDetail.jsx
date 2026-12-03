@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FolderKanban, Plus, Pencil, Trash2, UserPlus, Users, Layers } from "lucide-react";
 import PortfolioIcon, { getColor } from "@/components/PortfolioIcon";
 import ContactInfoCard from "@/components/ContactInfoCard";
+import FileImage from "@/components/FileImage";
 import TeamMemberGate from "@/components/TeamMemberGate";
 import { useClientAccess } from "@/hooks/useClientAccess";
 import { toast } from "sonner";
@@ -157,7 +158,7 @@ export default function PortfolioDetail() {
           {pfPhotos.length > 0 && (
             <div className="flex gap-1.5">
               {pfPhotos.slice(0, 4).map((ph, i) => (
-                <img key={i} src={ph.photo_url} alt="" className="h-16 w-full flex-1 object-cover rounded-lg" />
+                <FileImage key={i} src={ph.photo_url} alt="" className="h-16 w-full flex-1 object-cover rounded-lg" />
               ))}
             </div>
           )}

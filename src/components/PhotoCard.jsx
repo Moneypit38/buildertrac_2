@@ -1,6 +1,7 @@
 import { Trash2, User, CalendarDays } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import FileImage from "@/components/FileImage";
 import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -18,7 +19,7 @@ export default function PhotoCard({ photo, canDelete = true }) {
     <div className="bg-card border border-border rounded-xl overflow-hidden group hover:border-primary/30 transition-all">
       <div className="relative aspect-video bg-accent">
         {photo.photo_url ? (
-          <img src={photo.photo_url} alt={photo.title} className="w-full h-full object-cover" />
+          <FileImage src={photo.photo_url} alt={photo.title} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm">No image</div>
         )}

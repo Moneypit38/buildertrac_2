@@ -26,6 +26,9 @@ const INVITE_COOLDOWN_MS = 60_000;
 // address per day, and a cap on the total sent to support per hour.
 const DELETION_PER_EMAIL_MS = 24 * 60 * 60 * 1000;
 const DELETION_GLOBAL_PER_HOUR = 20;
+// Support is told about deletion requests in one summary an hour, never one mail per request,
+// so the public form can't be used to fill the inbox.
+const DELETION_DIGEST_INTERVAL_MS = 60 * 60 * 1000;
 
 export default async function (req: Request): Promise<Response> {
   try {
@@ -48,13 +51,24 @@ export default async function (req: Request): Promise<Response> {
       if (recent.filter((r: any) => age(r) < 60 * 60 * 1000).length >= DELETION_GLOBAL_PER_HOUR) {
         return Response.json({ error: 'rate_limited' }, { status: 429 });
       }
-      await db.DeletionRequest.create({ email, requested_at: new Date(now).toISOString() });
+      await db.DeletionRequest.create({ email, requested_at: new Date(now).toISOString(), notified: false });
 
-      await base44.asServiceRole.integrations.Core.SendEmail({
-        to: SUPPORT_EMAIL,
-        subject: 'Account Deletion Request',
-        body: `A user has requested account deletion.\n\nEmail: ${email}\nDate: ${new Date().toISOString()}\n\nPlease delete this user's account and all associated data within 30 days.`,
-      });
+      // Every request is saved, but support gets at most one summary an hour, listing everything
+      // still waiting. A stranger filling the form can add requests, not a stream of mail.
+      const pending = await db.DeletionRequest.filter({ notified: { $ne: true } }, '-created_date', 50);
+      const lastSent = (await db.DeletionRequest.filter({ notified: true }, '-requested_at', 1))?.[0];
+      const lastSentAt = Date.parse(lastSent?.requested_at || lastSent?.created_date || '') || 0;
+      if (pending.length && now - lastSentAt > DELETION_DIGEST_INTERVAL_MS) {
+        const lines = pending
+          .map((r: any) => `• ${clean(r.email, 200)} (asked ${clean(r.requested_at || r.created_date, 16).replace('T', ' ')})`)
+          .join('\n');
+        await base44.asServiceRole.integrations.Core.SendEmail({
+          to: SUPPORT_EMAIL,
+          subject: pending.length === 1 ? 'Account Deletion Request' : `Account Deletion Requests (${pending.length})`,
+          body: `Account deletion requested for:\n\n${lines}\n\nPlease delete each account and all associated data within 30 days.`,
+        });
+        await db.DeletionRequest.updateMany({ notified: { $ne: true } }, { $set: { notified: true } });
+      }
       return Response.json({ ok: true });
     }
 

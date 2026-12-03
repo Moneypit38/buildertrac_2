@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Trash2, User, CalendarDays, X, FolderKanban } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import FileImage from "@/components/FileImage";
 import { toast } from "sonner";
 import { markPhotoSeen } from "../lib/viewedContext";
 import {
@@ -23,7 +24,7 @@ function PhotoThumbnail({ photo, canDelete, onSelect }) {
       className="relative aspect-square rounded-lg overflow-hidden bg-accent cursor-pointer group hover:ring-2 hover:ring-primary/50 transition-all"
     >
       {photo.photo_url ? (
-        <img src={photo.photo_url} alt={photo.title} className="w-full h-full object-cover" />
+        <FileImage src={photo.photo_url} alt={photo.title} className="w-full h-full object-cover" />
       ) : (
         <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">No image</div>
       )}
@@ -73,7 +74,7 @@ export function PhotoExpanded({ photo, onClose, canDelete, projectName }) {
       >
         <div className="relative">
           {photo.photo_url ? (
-            <img src={photo.photo_url} alt={photo.title} className="w-full object-contain max-h-[55vh]" />
+            <FileImage src={photo.photo_url} alt={photo.title} className="w-full object-contain max-h-[55vh]" />
           ) : (
             <div className="w-full h-48 flex items-center justify-center bg-accent text-muted-foreground">No image</div>
           )}
