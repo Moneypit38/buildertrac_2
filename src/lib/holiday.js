@@ -15,6 +15,7 @@ export const SWOOSH_COLORS = {
   fourth: ["#D93A3A", "#2F5DA8"],
   thanksgiving: ["#F5A623", "#92400E"],
   newyear: ["#D4AF37", "#6366F1"],
+  easter: ["#F9A8D4", "#6EE7B7"],
   sweater: ["#C8102E", "#0F5132"],
   peppermint: ["#E11D48", "#FB7185"],
   grinch: ["#84CC16", "#EC4899"],

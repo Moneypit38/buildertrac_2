@@ -148,6 +148,15 @@ export const COLOR_THEMES = [
     statColors: ["#f97316", "#7c3aed", "#1c1917", "#d4af37"],
   },
   {
+    id: "easter",
+    name: "Easter",
+    description: "Pastel spring",
+    holiday: true,
+    accent: { h: 330, s: 70, l: 62 },
+    preview: ["#f9a8d4", "#c4b5fd", "#6ee7b7", "#fde68a"],
+    statColors: ["#f9a8d4", "#c4b5fd", "#6ee7b7", "#fde68a"],
+  },
+  {
     id: "sweater",
     name: "Ugly Sweater",
     description: "Loud red, green & pink",

@@ -18,6 +18,7 @@ const WINDOWS = [
   { id: "newyear", from: 1229, to: 1231 },
   { id: "newyear", from: 101, to: 103 },
   { id: "fourth", from: 625, to: 706 },
+  { id: "easter", from: 315, to: 420 },
 ];
 
 export function getActiveHolidayId(date = new Date()) {
@@ -35,16 +36,27 @@ const STRIPS = {
   sweater: "repeating-linear-gradient(135deg,#c8102e 0 8px,#fdf3d8 8px 16px,#0f5132 16px 24px,#ec4899 24px 32px)",
   peppermint: "repeating-linear-gradient(45deg,#e11d48 0 10px,#fdf2f8 10px 20px)",
   grinch: "repeating-linear-gradient(135deg,#84cc16 0 10px,#ec4899 10px 20px)",
+  easter: "linear-gradient(90deg,#f9a8d4,#c4b5fd,#6ee7b7,#fde68a,#f9a8d4)",
 };
 
-// The Ugly Sweater look tiles a real knit pattern (stored publicly in the app's
-// files), dimmed so cards and text stay easy to read over it.
-const SWEATER_TILE = "https://base44.app/api/apps/6a1c6a3340e642df44a0130d/files/mp/public/6a1c6a3340e642df44a0130d/0e1e500d5f51baf896ce70e9fc1beecf_ugly-sweater-knit.jpg";
+// Each holiday look tiles a knitted pattern image (stored publicly in the app's
+// files). A light dim keeps cards and text easy to read over the pattern.
+const KNITS = {
+  halloween: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/e4c6af777a64b088fc4ec0d0a70c7eef_generated_image.png",
+  thanksgiving: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/30caa7013232e233315cc7f37c27ec9a_generated_image.png",
+  christmas: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/e1895ca95e6e79db92e35dbcbae395ef_generated_image.png",
+  newyear: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/de6d336950c4c8609dc694123bfee6e1_generated_image.png",
+  fourth: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/a284dc610f2d9f0e1d8f9e443c595d49_generated_image.png",
+  easter: "https://media.base44.com/images/public/6a1c6a3340e642df44a0130d/5b264ee5a233e85110fb81cdcac0e77f_generated_image.png",
+  sweater: "https://base44.app/api/apps/6a1c6a3340e642df44a0130d/files/mp/public/6a1c6a3340e642df44a0130d/0e1e500d5f51baf896ce70e9fc1beecf_ugly-sweater-knit.jpg",
+};
 
-// Bolder looks paint their background with stripes or the knit tile instead of
-// the faint drawings, so the whole app picks up the sweater while cards stay readable.
+const knit = (url) => `linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.34)), url("${url}")`;
+
+// Bolder looks paint their background with the knit tile or stripes instead of
+// the faint drawings, so the whole app picks up the pattern while cards stay readable.
 const PATTERNS = {
-  sweater: `linear-gradient(rgba(0,0,0,.58),rgba(0,0,0,.58)), url("${SWEATER_TILE}")`,
+  ...Object.fromEntries(Object.entries(KNITS).map(([id, url]) => [id, knit(url)])),
   peppermint:
     "repeating-linear-gradient(45deg, rgba(225,29,72,.15) 0 11px, rgba(255,255,255,.07) 11px 22px)",
   grinch:
@@ -52,8 +64,16 @@ const PATTERNS = {
     "repeating-linear-gradient(-45deg, rgba(236,72,153,.13) 0 15px, rgba(0,0,0,0) 15px 30px)",
 };
 
-// Tile size per look; the knit pattern needs a bigger repeat to read as a sweater.
-const SIZES = { sweater: "210px 210px" };
+// Tile size per look; the knit patterns need a bigger repeat to read as fabric.
+const SIZES = {
+  halloween: "240px 240px",
+  thanksgiving: "240px 240px",
+  christmas: "240px 240px",
+  newyear: "240px 240px",
+  fourth: "240px 240px",
+  easter: "240px 240px",
+  sweater: "210px 210px",
+};
 
 const VARS = ["--decor-bg", "--decor-strip", "--decor-strip-h", "--decor-bg-size"];
 
