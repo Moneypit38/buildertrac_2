@@ -37,7 +37,7 @@ export default function FollowUpDone({ project, className = "" }) {
     return (
       <button type="button" onClick={() => setOpen(true)}
         className={`inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-xl border border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-500 text-sm font-semibold active:scale-[0.98] transition-transform ${className}`}>
-        <Check className="w-4 h-4" /> Followed up
+        <Check className="w-4 h-4" /> Mark as followed up
       </button>
     );
   }
