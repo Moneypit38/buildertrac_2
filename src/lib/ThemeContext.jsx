@@ -147,6 +147,33 @@ export const COLOR_THEMES = [
     preview: ["#f97316", "#7c3aed", "#1c1917", "#d4af37"],
     statColors: ["#f97316", "#7c3aed", "#1c1917", "#d4af37"],
   },
+  {
+    id: "sweater",
+    name: "Ugly Sweater",
+    description: "Loud red, green & pink",
+    holiday: true,
+    accent: { h: 350, s: 78, l: 45 },
+    preview: ["#c8102e", "#0f5132", "#ec4899", "#fdf3d8"],
+    statColors: ["#c8102e", "#0f5132", "#ec4899", "#eab308"],
+  },
+  {
+    id: "peppermint",
+    name: "Peppermint",
+    description: "Candy stripes",
+    holiday: true,
+    accent: { h: 348, s: 85, l: 52 },
+    preview: ["#e11d48", "#fb7185", "#14b8a6", "#fdf2f8"],
+    statColors: ["#e11d48", "#fb7185", "#14b8a6", "#f59e0b"],
+  },
+  {
+    id: "grinch",
+    name: "Grinch",
+    description: "Lime & hot pink",
+    holiday: true,
+    accent: { h: 88, s: 68, l: 36 },
+    preview: ["#84cc16", "#ec4899", "#a3e635", "#be185d"],
+    statColors: ["#84cc16", "#ec4899", "#a3e635", "#be185d"],
+  },
 ];
 
 const ThemeColorContext = createContext(null);
