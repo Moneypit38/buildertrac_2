@@ -170,8 +170,8 @@ function PhotosPanel({ project, isAdmin, token, reload }) {
     let ok = 0;
     for (const f of files) {
       try {
-        if (tooBig(f, MAX_PHOTO_MB)) throw new Error("file_too_large");
         const small = await shrinkImage(f);
+        if (tooBig(small, MAX_PHOTO_MB)) throw new Error("file_too_large");
         const b64 = await readAsBase64(small);
         const r = await call(token, "addPhoto", {
           project_id: project.id,
