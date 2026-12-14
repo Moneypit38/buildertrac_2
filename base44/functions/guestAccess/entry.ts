@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { resolveShareLinkOwner } from '../../shared/shareLinkOwner.ts';
+import { getStorageUsed, STORAGE_LIMIT_BYTES } from '../../shared/storageUsage.ts';
 
 // Guest access for BuilderTrac share links (no account, no payment).
 //
@@ -249,6 +250,9 @@ Deno.serve(async (req) => {
       if (!b64 || b64.length > MAX_BASE64) return json({ error: 'file_too_large' }, 413);
       const fileName = clean(body.file_name, 120) || 'upload';
       const mime = clean(body.file_type, 100) || 'application/octet-stream';
+      // Real file size from the base64 text, counted against the link owner's 2 GB.
+      const fileBytes = Math.floor((b64.length * 3) / 4) - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+      if ((await getStorageUsed(db, ownerId)) + fileBytes > STORAGE_LIMIT_BYTES) return json({ error: 'storage_full' }, 413);
 
       if (action === 'addPhoto') {
         if (!mime.startsWith('image/')) return json({ error: 'images_only' }, 400);
@@ -257,6 +261,7 @@ Deno.serve(async (req) => {
           title: clean(body.title, 120) || 'Photo from ' + guestLabel,
           description: clean(body.description, 500),
           photo_url: up.file_uri,
+          size_bytes: fileBytes,
           project_id: projectId,
           owner_id: ownerId,
           uploaded_by_guest: guestLabel,
@@ -272,6 +277,7 @@ Deno.serve(async (req) => {
         category,
         version: 1,
         file_url: up.file_uri,
+        size_bytes: fileBytes,
         description: clean(body.description, 500),
         size: `${Math.max(1, Math.round((b64.length * 0.75) / 1024))} KB`,
         project_id: projectId,
