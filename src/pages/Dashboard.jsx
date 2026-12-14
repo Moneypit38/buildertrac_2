@@ -182,7 +182,7 @@ export default function Dashboard() {
               <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-sm">3. Add your tasks</p>
-                <p className="text-xs text-muted-foreground">Type them in, or let AI generate a task list for the job.</p>
+                <p className="text-xs text-muted-foreground">Type them in, or add them as the job goes.</p>
               </div>
             </li>
             <li className="flex gap-3">

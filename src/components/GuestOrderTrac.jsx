@@ -3,19 +3,18 @@ import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Mic, Sparkles, Loader2, MessageSquare, Mail } from "lucide-react";
+import { Mic, MessageSquare, Mail } from "lucide-react";
 import { toast } from "sonner";
 import FastTrac from "@/components/FastTrac";
 
 const digits = (s) => String(s || "").replace(/[^0-9+]/g, "");
 const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
 
-// FASTRAC on a share link: dictate or type a materials order, tidy it with AI, then
-// open Messages or Mail with the order ready to send to the job's inside salesperson.
+// FASTRAC on a share link: dictate or type a materials order, then open Messages or Mail
+// with the order ready to send to the job's inside salesperson.
 export default function GuestOrderTrac({ token, project, portfolio, guestName }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState("");
-  const [cleaning, setCleaning] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef(null);
 
@@ -56,22 +55,6 @@ export default function GuestOrderTrac({ token, project, portfolio, guestName })
     }
   };
 
-  const tidy = async () => {
-    if (!items.trim()) return toast.error("Say or type what you need first");
-    setCleaning(true);
-    try {
-      const { data } = await base44.functions.invoke("guestAccess", {
-        token, action: "aiOrder", project_id: project.id, text: items,
-      });
-      if (data?.error === "ai_limit") toast.error("That's the daily AI limit for this account. Try again tomorrow.");
-      else if (data?.items) setItems(data.items);
-      else throw new Error("empty");
-    } catch {
-      toast.error("Couldn't tidy that up. You can still send it as is.");
-    }
-    setCleaning(false);
-  };
-
   const message = [
     `Re: ${project.name}`,
     project.address ? `Deliver to: ${project.address}` : null,
@@ -104,7 +87,7 @@ export default function GuestOrderTrac({ token, project, portfolio, guestName })
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-sm w-[calc(100vw-2rem)] max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle><FastTrac className="text-xl" busy={cleaning} /></DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle><FastTrac className="text-xl" /></DialogTitle></DialogHeader>
 
           {!base ? (
             <p className="text-sm text-muted-foreground">
@@ -132,11 +115,6 @@ export default function GuestOrderTrac({ token, project, portfolio, guestName })
                   <Mic className="w-4 h-4" />
                 </button>
               </div>
-              <Button variant="outline" className="w-full h-11 gap-1.5" onClick={tidy} disabled={cleaning || !items.trim()}>
-                {cleaning
-                  ? <><Loader2 className="w-4 h-4 animate-spin" /> Tidying...</>
-                  : <><Sparkles className="w-4 h-4 text-[#F5A623]" /> Tidy it up with AI</>}
-              </Button>
               <div className="grid grid-cols-2 gap-2">
                 {toPhone && <Button className="h-11 gap-1.5" onClick={() => send("text")}><MessageSquare className="w-4 h-4" /> Text</Button>}
                 {toEmail && <Button variant="outline" className="h-11 gap-1.5" onClick={() => send("email")}><Mail className="w-4 h-4" /> Email</Button>}

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import DateInput from "@/components/DateInput";
-import { Mic, Sparkles, Loader2, Send, Pencil, Mail } from "lucide-react";
+import { Mic, Send, Pencil, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { nowParts } from "@/lib/logTypes";
 import FastTrac from "@/components/FastTrac";
@@ -36,7 +36,6 @@ export default function OrderDialog({ open, onClose, project }) {
   const [items, setItems] = useState("");
   const [needed, setNeeded] = useState("");
   const [address, setAddress] = useState(project.address || "");
-  const [cleaning, setCleaning] = useState(false);
   const [listening, setListening] = useState(false);
   const [saving, setSaving] = useState(false);
   const recRef = useRef(null);
@@ -79,18 +78,6 @@ export default function OrderDialog({ open, onClose, project }) {
       setListening(false);
       toast.error("Voice isn't available here. Use your keyboard's microphone instead.");
     }
-  };
-
-  const tidy = async () => {
-    if (!items.trim()) return toast.error("Say or type what you need first");
-    setCleaning(true);
-    try {
-      const { data } = await base44.functions.invoke("aiAssist", { action: "order", text: items, project_name: project.name });
-      if (data?.items) setItems(data.items); else throw new Error("empty");
-    } catch {
-      toast.error("Couldn't tidy that up. You can still send it as is.");
-    }
-    setCleaning(false);
   };
 
   // A recipient needs a name and at least one way to reach them.
@@ -218,16 +205,11 @@ export default function OrderDialog({ open, onClose, project }) {
             <div className="space-y-2">
               <Textarea rows={5} className="text-sm" value={items} onChange={(e) => setItems(e.target.value)}
                 placeholder="What do you need? Say or type it. Example: twenty pieces of 2 by 4 by 16 treated, and four boxes of screws. Saying 'pieces of' keeps the number and the size apart. (Tap the microphone on your keyboard to dictate.)" />
-              <div className="flex gap-2">
-                {SR && (
-                  <Button type="button" variant={listening ? "default" : "outline"} className="flex-1 h-11 gap-1.5" onClick={toggleMic}>
-                    <Mic className="w-4 h-4" /> {listening ? "Listening... tap to stop" : "Speak"}
-                  </Button>
-                )}
-                <Button type="button" variant="outline" className="flex-1 h-11 gap-1.5" onClick={tidy} disabled={cleaning || !items.trim()}>
-                  {cleaning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />} Tidy with AI
+              {SR && (
+                <Button type="button" variant={listening ? "default" : "outline"} className="w-full h-11 gap-1.5" onClick={toggleMic}>
+                  <Mic className="w-4 h-4" /> {listening ? "Listening... tap to stop" : "Speak"}
                 </Button>
-              </div>
+              )}
             </div>
 
             <Input className="h-11" placeholder="Deliver to" value={address} onChange={(e) => setAddress(e.target.value)} />

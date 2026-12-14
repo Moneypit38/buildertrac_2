@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Camera, Sparkles, Loader2 } from "lucide-react";
+import { Camera } from "lucide-react";
 
 export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const isEdit = !!photo;
@@ -15,7 +15,6 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(photo?.photo_url || null);
   const [uploading, setUploading] = useState(false);
-  const [analyzing, setAnalyzing] = useState(false);
 
   const qc = useQueryClient();
   const mutation = useMutation({
@@ -37,23 +36,6 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
     if (f) { setFile(f); setPreview(URL.createObjectURL(f)); }
   };
 
-  const handleAnalyze = async () => {
-    if (!file) return;
-    setAnalyzing(true);
-    try {
-      const uploaded = await base44.integrations.Core.UploadPublicFile({ file });
-      const { data } = await base44.functions.invoke("aiAssist", { action: "photo", file_url: uploaded.file_url });
-      setForm(f => ({ ...f, title: data?.title || f.title, description: data?.description || f.description }));
-      toast.success("Photo analyzed!");
-    } catch (err) {
-      toast.error(err?.response?.data?.error === "ai_not_enabled"
-        ? "AI isn't turned on for this account yet."
-        : "Couldn't analyze that photo.");
-    } finally {
-      setAnalyzing(false);
-    }
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.title.trim()) return toast.error("Photo title is required");
@@ -68,14 +50,7 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
           <div><Label>Photo Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Foundation Pour - South Side" /></div>
           <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="What's happening in this photo..." rows={2} /></div>
           <div><Label>Photo</Label><Input type="file" accept="image/*" onChange={handleFile} /></div>
-          {preview && (
-            <div className="space-y-2">
-              <img src={preview} alt="Preview" className="w-full rounded-xl max-h-48 object-cover" />
-              <Button type="button" size="sm" variant="outline" onClick={handleAnalyze} disabled={analyzing} className="w-full gap-1.5">
-                {analyzing ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Analyzing...</> : <><Sparkles className="w-3.5 h-3.5 text-primary" /> Analyze with AI</>}
-              </Button>
-            </div>
-          )}
+          {preview && <img src={preview} alt="Preview" className="w-full rounded-xl max-h-48 object-cover" />}
           <Button type="submit" className="w-full" disabled={mutation.isPending || uploading}>{uploading ? "Uploading..." : mutation.isPending ? "Saving..." : isEdit ? "Save Changes" : "Upload Photo"}</Button>
         </form>
       </DialogContent>

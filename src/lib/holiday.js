@@ -2,7 +2,7 @@ import { useColorTheme } from "@/lib/ThemeContext";
 
 // Which holiday look is on right now, or null. This follows the app's existing holiday themes
 // (automatic by date, or picked by hand, and off when the person turns holiday looks off),
-// so the FASTRAC and AUTOTRAC wordmarks always match the rest of the app.
+// so the FASTRAC wordmark always matches the rest of the app.
 export function useSeason() {
   const { theme } = useColorTheme();
   return theme?.holiday ? theme.id : null;

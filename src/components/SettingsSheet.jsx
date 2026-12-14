@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import OrphanCleanup from "@/components/OrphanCleanup";
-import AiAccessSettings from "@/components/AiAccessSettings";
 
 export default function SettingsSheet({ user }) {
   const { theme, setTheme } = useTheme();
@@ -90,13 +89,6 @@ export default function SettingsSheet({ user }) {
             {/* Color theme picker */}
             <ColorThemePicker />
             <PartnerLogoSettings />
-
-            {user?.role === "admin" && (
-              <>
-                <div className="border-t border-border" />
-                <AiAccessSettings />
-              </>
-            )}
 
             <div className="border-t border-border" />
 

@@ -11,7 +11,6 @@ import {
 import { toast } from "sonner";
 import ChatHub from "@/components/ChatHub";
 import GuestLogPanel from "@/components/GuestLogPanel";
-import GuestTaskTrac from "@/components/GuestTaskTrac";
 import GuestOrderTrac from "@/components/GuestOrderTrac";
 import { safeFileUrl } from "@/lib/safeUrl";
 import { DeleteButton, AddTaskForm, TaskEditor, ProjectEditor, AddProjectForm, PortfolioEditor, AppointmentsPanel, ShareSection } from "@/components/GuestAdminParts";
@@ -161,7 +160,6 @@ function TasksPanel({ project, canEdit, isAdmin, token, reload }) {
 
   return (
     <div className="space-y-2">
-      {isAdmin && <GuestTaskTrac token={token} project={project} reload={reload} />}
       {isAdmin && <AddTaskForm onAdd={(v) => adminDo(token, "addTask", { project_id: project.id, ...v }, "Task added", reload)} />}
       {roots.length === 0 && <p className="text-sm text-muted-foreground text-center py-6">No tasks yet.</p>}
       {roots.map((t) => (

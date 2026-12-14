@@ -20,7 +20,6 @@ import { markViewed } from "../hooks/useLastViewed";
 import ProjectMembersTab from "../components/ProjectMembersTab";
 import NotesTab from "../components/NotesTab";
 import SubtaskList from "../components/SubtaskList";
-import AITaskGenerator from "../components/AITaskGenerator";
 import LogTab, { useLogEntries } from "../components/LogTab";
 import LogEntryDialog from "../components/LogEntryDialog";
 import { formatWhen } from "@/lib/logTypes";
@@ -181,10 +180,7 @@ export default function ProjectDetail() {
         </TabsList>
 
         <TabsContent value="tasks" className="space-y-4 mt-4">
-          <div className="grid grid-cols-2 gap-2">
-            <Button className="h-12 w-full gap-1.5 text-sm font-semibold px-3" onClick={() => { setEditTask(null); setShowTaskDialog(true); }}><Plus className="w-4 h-4" /> Add Task</Button>
-            <AITaskGenerator projectId={projectId} projectName={project?.name} />
-          </div>
+          <Button className="h-12 w-full gap-1.5 text-sm font-semibold px-3" onClick={() => { setEditTask(null); setShowTaskDialog(true); }}><Plus className="w-4 h-4" /> Add Task</Button>
           {rootTasks.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">No tasks yet. Add your first task above.</p>
           ) : (

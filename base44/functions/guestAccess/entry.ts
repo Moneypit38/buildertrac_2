@@ -1,7 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { resolveShareLinkOwner } from '../../shared/shareLinkOwner.ts';
-import { consumeAiQuota } from '../../shared/aiUsage.ts';
-import { ORDER_SCHEMA, TASK_LIST_SCHEMA, orderPrompt, taskListPrompt } from '../../shared/aiPrompts.ts';
 
 // Guest access for BuilderTrac share links (no account, no payment).
 //
@@ -286,32 +284,6 @@ Deno.serve(async (req) => {
     // Project-manager-only actions (never reach outside the portfolio on the link)
     if (isPM) {
       const portfolioName = link.portfolio_name;
-      const scopedProject = () => projects.find((p: any) => p.id === projectId);
-
-      // ----- TASKTRAC and FASTRAC: the same AI the app gives the account owner, limited
-      // to the projects on this link and charged to the account's daily allowance -----
-      if (action === 'aiTasks') {
-        if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
-        if (!(await consumeAiQuota(db, ownerId))) return json({ error: 'ai_limit' }, 429);
-        const context = clean(body.context, 1000);
-        if (!context) return json({ error: 'empty' }, 400);
-        const existing = (Array.isArray(body.existing_tasks) ? body.existing_tasks : [])
-          .map((t: unknown) => clean(t, 120)).filter(Boolean).slice(0, 40);
-        const result: any = await base44.asServiceRole.integrations.Core.InvokeLLM({
-          prompt: taskListPrompt({ projectName: scopedProject()?.name || '', context, existing }),
-          response_json_schema: TASK_LIST_SCHEMA,
-        });
-        const tasks = Array.isArray(result?.tasks) ? result.tasks : [];
-        return json({
-          tasks: tasks.slice(0, 12).map((t: any) => ({
-            title: clean(t?.title, 200),
-            description: clean(t?.description, 1000),
-            priority: ['high', 'medium', 'low'].includes(t?.priority) ? t.priority : 'medium',
-            subtasks: (Array.isArray(t?.subtasks) ? t.subtasks : []).map((s: unknown) => clean(s, 200)).filter(Boolean).slice(0, 10),
-          })).filter((t: any) => t.title),
-        });
-      }
-
       if (action === 'addTasks') {
         if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
         if ((await guestWritesThisHour()) >= MAX_GUEST_WRITES_PER_HOUR) return json({ error: 'too_many_writes' }, 429);
@@ -346,18 +318,6 @@ Deno.serve(async (req) => {
           }
         }
         return json({ ok: true, added });
-      }
-
-      if (action === 'aiOrder') {
-        if (!projectIds.has(projectId)) return json({ error: 'not_allowed' }, 403);
-        if (!(await consumeAiQuota(db, ownerId))) return json({ error: 'ai_limit' }, 429);
-        const text = clean(body.text, 3000);
-        if (!text) return json({ error: 'empty' }, 400);
-        const result: any = await base44.asServiceRole.integrations.Core.InvokeLLM({
-          prompt: orderPrompt({ projectName: scopedProject()?.name || '', text }),
-          response_json_schema: ORDER_SCHEMA,
-        });
-        return json({ items: clean(result?.items, 3000) });
       }
 
       if (action === 'updatePortfolio') {

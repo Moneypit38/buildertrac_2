@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Layers, FolderKanban, Sparkles, ImageIcon, Upload } from "lucide-react";
+import { Plus, Layers, FolderKanban, ImageIcon, Upload } from "lucide-react";
 import TeamMemberGate from "@/components/TeamMemberGate";
 import PortfolioIcon, { PORTFOLIO_ICONS, PORTFOLIO_COLORS, getColor } from "../components/PortfolioIcon";
 import { useClientAccess } from "../hooks/useClientAccess";
@@ -29,7 +29,6 @@ import AssignPortfolioDialog from "../components/AssignPortfolioDialog";
 function PortfolioFormDialog({ open, onClose, portfolio }) {
   const isEdit = !!portfolio;
   const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "", inside_sales_email: portfolio?.inside_sales_email || "" });
-  const [logoSearching, setLogoSearching] = useState(false);
   const [logoUploading, setLogoUploading] = useState(false);
   const qc = useQueryClient();
 
@@ -46,42 +45,6 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
     } finally {
       setLogoUploading(false);
       e.target.value = "";
-    }
-  };
-
-  const searchLogo = async () => {
-    if (!form.name.trim()) return toast.error("Enter a company name first");
-    setLogoSearching(true);
-    try {
-      const { data: res } = await base44.functions.invoke("aiAssist", { action: "company", name: form.name });
-
-      const website = (res?.website || "").trim().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
-      const phone = (res?.contact_phone || "").trim();
-      const email = (res?.contact_email || "").trim();
-      const address = (res?.business_address || "").trim();
-
-      const enrich = {};
-      // A favicon pulled from the company's OWN website domain reliably returns an image for real companies
-      if (website) enrich.logo_url = `https://www.google.com/s2/favicons?domain=${website}&sz=128`;
-      if (phone) enrich.contact_phone = phone;
-      if (email) enrich.contact_email = email;
-      if (address) enrich.business_address = address;
-
-      if (Object.keys(enrich).length === 0) {
-        toast.error("Couldn't find info for that company. Try entering details manually.");
-      } else {
-        setForm(f => ({ ...f, ...enrich }));
-        const tags = [];
-        if (enrich.logo_url) tags.push("logo");
-        if (phone) tags.push("phone");
-        if (email) tags.push("email");
-        if (address) tags.push("address");
-        toast.success(`Auto-filled: ${tags.join(", ")}`);
-      }
-    } catch {
-      toast.error("Look-up failed");
-    } finally {
-      setLogoSearching(false);
     }
   };
 
@@ -120,7 +83,7 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
               <Input
                 value={form.logo_url}
                 onChange={e => setForm(f => ({ ...f, logo_url: e.target.value }))}
-                placeholder="Logo URL (or upload / AI search)"
+                placeholder="Logo URL"
                 className="flex-1"
               />
               <label className="shrink-0">
@@ -132,10 +95,6 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
                   </span>
                 </Button>
               </label>
-              <Button type="button" variant="outline" size="sm" onClick={searchLogo} disabled={logoSearching} className="shrink-0 gap-1.5">
-                {logoSearching ? <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-                {logoSearching ? "..." : "Find"}
-              </Button>
             </div>
             {form.logo_url ? (
               <div className="mt-2 flex items-center gap-2">
@@ -147,7 +106,7 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
               </div>
             ) : (
               <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <ImageIcon className="w-3 h-3" /> Enter the company name above, then tap Find to auto-fill the logo & contact info
+                <ImageIcon className="w-3 h-3" /> Paste a logo URL, or upload an image
               </div>
             )}
           </div>
