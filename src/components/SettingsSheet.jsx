@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import OrphanCleanup from "@/components/OrphanCleanup";
+import StorageUsage from "@/components/StorageUsage";
 
 export default function SettingsSheet({ user }) {
   const { theme, setTheme } = useTheme();
@@ -89,6 +90,7 @@ export default function SettingsSheet({ user }) {
             {/* Color theme picker */}
             <ColorThemePicker />
             <PartnerLogoSettings />
+            {!isClientOnly && <StorageUsage />}
 
             <div className="border-t border-border" />
 
