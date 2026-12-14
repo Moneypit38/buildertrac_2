@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ResponsiveSelect from "../components/ResponsiveSelect";
 import { Textarea } from "@/components/ui/textarea";
-import { shrinkImage, sizeLabel } from "@/lib/imageUpload";
+import { shrinkImage, sizeLabel, tooBig, MAX_OWNER_DOC_MB } from "@/lib/imageUpload";
+import { checkStorage, STORAGE_FULL_MESSAGE, STORAGE_LIMIT_LABEL } from "@/lib/storage";
 
 export default function UploadDocDialog({ open, onClose, projectId, doc }) {
   const isEdit = !!doc;
@@ -26,20 +27,30 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
       const payload = { ...data, file_url };
       if (file) {
         setUploading(true);
-        const upload = file.type.startsWith("image/") ? await shrinkImage(file) : file;
-        const res = await base44.integrations.Core.UploadPublicFile({ file: upload });
-        file_url = res.file_url;
-        payload.size = sizeLabel(upload.size);
-        setUploading(false);
+        try {
+          const upload = file.type.startsWith("image/") ? await shrinkImage(file) : file;
+          const s = await checkStorage(upload.size);
+          if (!s.ok) throw new Error(STORAGE_FULL_MESSAGE);
+          if (s.nearFull) toast.warning(`You've used ${s.pct}% of your ${STORAGE_LIMIT_LABEL} storage.`);
+          const res = await base44.integrations.Core.UploadPublicFile({ file: upload });
+          file_url = res.file_url;
+          payload.file_url = res.file_url;
+          payload.size = sizeLabel(upload.size);
+          payload.size_bytes = upload.size;
+        } finally {
+          setUploading(false);
+        }
       }
       return isEdit ? base44.entities.Document.update(doc.id, payload) : base44.entities.Document.create({ ...payload, project_id: projectId });
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["documents"] }); toast.success(isEdit ? "Document updated" : "Document uploaded!"); onClose(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["documents"] }); qc.invalidateQueries({ queryKey: ["storage-used"] }); toast.success(isEdit ? "Document updated" : "Document uploaded!"); onClose(); },
+    onError: (err) => toast.error(err?.message || "The document couldn't be uploaded."),
   });
 
   const handleFile = (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (tooBig(f, MAX_OWNER_DOC_MB)) return toast.error(`File is too large. Maximum is ${MAX_OWNER_DOC_MB} MB.`);
     setFile(f);
     setForm(fm => ({ ...fm, size: sizeLabel(f.size) }));
   };
