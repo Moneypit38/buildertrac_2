@@ -15,7 +15,6 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import AppLoading from '@/components/AppLoading';
 import { Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
-import useTaskReminders from './hooks/useTaskReminders';
 import ProjectDetail from './pages/ProjectDetail';
 import PortfolioDetail from './pages/PortfolioDetail';
 import AppStoreMockups from './pages/AppStoreMockups';
@@ -39,7 +38,6 @@ const SPLASH_MIN_MS = 900;
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
   const [splashDone, setSplashDone] = useState(false);
-  useTaskReminders();
 
   useEffect(() => {
     const timer = setTimeout(() => setSplashDone(true), SPLASH_MIN_MS);
