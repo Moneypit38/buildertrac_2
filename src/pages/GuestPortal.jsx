@@ -13,6 +13,7 @@ import ChatHub from "@/components/ChatHub";
 import GuestLogPanel from "@/components/GuestLogPanel";
 import GuestOrderTrac from "@/components/GuestOrderTrac";
 import { safeFileUrl } from "@/lib/safeUrl";
+import { shrinkImage, tooBig, MAX_PHOTO_MB, MAX_DOC_MB } from "@/lib/imageUpload";
 import { DeleteButton, AddTaskForm, TaskEditor, ProjectEditor, AddProjectForm, PortfolioEditor, AppointmentsPanel, ShareSection } from "@/components/GuestAdminParts";
 
 const STATUSES = ["Not Started", "In Progress", "Pending Approval", "Blocked", "Done"];
@@ -32,23 +33,6 @@ const readAsBase64 = (file) =>
     r.onerror = reject;
     r.readAsDataURL(file);
   });
-
-// Shrink phone photos before sending so uploads are fast and stay under the size limit.
-async function shrinkImage(file, maxSide = 1600, quality = 0.82) {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
-    if (!blob) return { file, type: file.type };
-    return { file: blob, type: "image/jpeg", name: file.name.replace(/\.\w+$/, "") + ".jpg" };
-  } catch {
-    return { file, type: file.type }; // e.g. browser can't decode it — send as is
-  }
-}
 
 async function call(token, action, extra = {}) {
   const res = await base44.functions.invoke("guestAccess", { token, action, ...extra });
@@ -71,6 +55,7 @@ async function adminDo(token, action, extra, okMsg, reload) {
 
 const errorText = {
   file_too_large: "That file is too large (10 MB max).",
+  photo_too_large: "That photo is too large (25 MB max).",
   images_only: "Please choose an image.",
   file_type_not_allowed: "That file type isn't supported.",
   not_allowed: "Your link doesn't allow that.",
@@ -185,8 +170,9 @@ function PhotosPanel({ project, isAdmin, token, reload }) {
     let ok = 0;
     for (const f of files) {
       try {
+        if (tooBig(f, MAX_PHOTO_MB)) throw new Error("photo_too_large");
         const small = await shrinkImage(f);
-        const b64 = await readAsBase64(small.file);
+        const b64 = await readAsBase64(small);
         const r = await call(token, "addPhoto", {
           project_id: project.id,
           title: f.name.replace(/\.\w+$/, "").slice(0, 80) || "Photo",
@@ -241,7 +227,7 @@ function DocsPanel({ project, isAdmin, token, reload }) {
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    if (f.size > 10 * 1024 * 1024) return toast.error(errorText.file_too_large);
+    if (tooBig(f, MAX_DOC_MB)) return toast.error(errorText.file_too_large);
     setUploading(true);
     try {
       const b64 = await readAsBase64(f);

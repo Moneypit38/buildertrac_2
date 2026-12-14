@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Camera } from "lucide-react";
+import { shrinkImage, tooBig, MAX_PHOTO_MB } from "@/lib/imageUpload";
 
 export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const isEdit = !!photo;
@@ -22,7 +23,8 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
       let photo_url = photo?.photo_url;
       if (file) {
         setUploading(true);
-        const res = await base44.integrations.Core.UploadPublicFile({ file });
+        const small = await shrinkImage(file);
+        const res = await base44.integrations.Core.UploadPublicFile({ file: small });
         photo_url = res.file_url;
         setUploading(false);
       }
@@ -33,7 +35,11 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
 
   const handleFile = (e) => {
     const f = e.target.files?.[0];
-    if (f) { setFile(f); setPreview(URL.createObjectURL(f)); }
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return toast.error("Please choose a photo.");
+    if (tooBig(f, MAX_PHOTO_MB)) return toast.error(`That photo is too large (${MAX_PHOTO_MB} MB max).`);
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
   };
 
   const handleSubmit = (e) => {
@@ -49,7 +55,11 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div><Label>Photo Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Foundation Pour - South Side" /></div>
           <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="What's happening in this photo..." rows={2} /></div>
-          <div><Label>Photo</Label><Input type="file" accept="image/*" onChange={handleFile} /></div>
+          <div>
+            <Label>Photo</Label>
+            <Input type="file" accept="image/*" onChange={handleFile} />
+            <p className="text-[11px] text-muted-foreground mt-1">Shrunk to 1600px before upload. Up to {MAX_PHOTO_MB} MB.</p>
+          </div>
           {preview && <img src={preview} alt="Preview" className="w-full rounded-xl max-h-48 object-cover" />}
           <Button type="submit" className="w-full" disabled={mutation.isPending || uploading}>{uploading ? "Uploading..." : mutation.isPending ? "Saving..." : isEdit ? "Save Changes" : "Upload Photo"}</Button>
         </form>

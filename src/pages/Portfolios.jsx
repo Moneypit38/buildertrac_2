@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Plus, Layers, FolderKanban, ImageIcon, Upload } from "lucide-react";
+import { shrinkImage, tooBig, MAX_DOC_MB } from "@/lib/imageUpload";
 import TeamMemberGate from "@/components/TeamMemberGate";
 import PortfolioIcon, { PORTFOLIO_ICONS, PORTFOLIO_COLORS, getColor } from "../components/PortfolioIcon";
 import { useClientAccess } from "../hooks/useClientAccess";
@@ -35,9 +36,15 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
   const uploadLogo = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (tooBig(file, MAX_DOC_MB)) {
+      e.target.value = "";
+      return toast.error(`That image is too large (${MAX_DOC_MB} MB max).`);
+    }
     setLogoUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      // Logos sit small on screen, so cap them at 512px. PNG keeps transparency.
+      const small = await shrinkImage(file, { maxSide: 512, quality: 0.9, type: file.type === "image/png" ? "image/png" : "image/jpeg" });
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: small });
       setForm(f => ({ ...f, logo_url: file_url }));
       toast.success("Logo uploaded!");
     } catch {

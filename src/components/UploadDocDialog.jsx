@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ResponsiveSelect from "../components/ResponsiveSelect";
 import { Textarea } from "@/components/ui/textarea";
+import { shrinkImage, sizeLabel, tooBig, MAX_DOC_MB } from "@/lib/imageUpload";
 
 export default function UploadDocDialog({ open, onClose, projectId, doc }) {
   const isEdit = !!doc;
@@ -22,17 +23,30 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
   const mutation = useMutation({
     mutationFn: async (data) => {
       let file_url = doc?.file_url;
+      const payload = { ...data, file_url };
       if (file) {
         setUploading(true);
-        const res = await base44.integrations.Core.UploadPublicFile({ file });
+        const upload = file.type.startsWith("image/") ? await shrinkImage(file) : file;
+        const res = await base44.integrations.Core.UploadPublicFile({ file: upload });
         file_url = res.file_url;
+        payload.size = sizeLabel(upload.size);
         setUploading(false);
       }
-      const payload = { ...data, file_url };
       return isEdit ? base44.entities.Document.update(doc.id, payload) : base44.entities.Document.create({ ...payload, project_id: projectId });
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["documents"] }); toast.success(isEdit ? "Document updated" : "Document uploaded!"); onClose(); },
   });
+
+  const handleFile = (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (tooBig(f, MAX_DOC_MB)) {
+      e.target.value = "";
+      return toast.error(`That file is too large (${MAX_DOC_MB} MB max).`);
+    }
+    setFile(f);
+    setForm(fm => ({ ...fm, size: sizeLabel(f.size) }));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -56,7 +70,11 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
             <div><Label>Version</Label><Input type="number" min={1} value={form.version} onChange={e => setForm(f => ({ ...f, version: Number(e.target.value) }))} /></div>
           </div>
           <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Optional notes..." rows={2} /></div>
-          <div><Label>File</Label><Input type="file" onChange={e => { setFile(e.target.files?.[0] || null); if (e.target.files?.[0]) setForm(f => ({ ...f, size: `${(e.target.files[0].size / 1024).toFixed(0)} KB` })); }} /></div>
+          <div>
+            <Label>File</Label>
+            <Input type="file" onChange={handleFile} />
+            <p className="text-[11px] text-muted-foreground mt-1">Up to {MAX_DOC_MB} MB. Photos are shrunk before upload.</p>
+          </div>
           <Button type="submit" className="w-full" disabled={mutation.isPending || uploading}>{uploading ? "Uploading file..." : mutation.isPending ? "Saving..." : isEdit ? "Save Changes" : "Upload Document"}</Button>
         </form>
       </DialogContent>
