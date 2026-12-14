@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Camera } from "lucide-react";
-import { shrinkImage } from "@/lib/imageUpload";
+import { shrinkImage, tooBig, MAX_PHOTO_MB } from "@/lib/imageUpload";
+import { checkStorage, STORAGE_FULL_MESSAGE, STORAGE_LIMIT_LABEL } from "@/lib/storage";
 
 export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const isEdit = !!photo;
@@ -21,22 +22,32 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const mutation = useMutation({
     mutationFn: async (data) => {
       let photo_url = photo?.photo_url;
+      const extra = {};
       if (file) {
         setUploading(true);
-        const small = await shrinkImage(file);
-        const res = await base44.integrations.Core.UploadPublicFile({ file: small });
-        photo_url = res.file_url;
-        setUploading(false);
+        try {
+          const small = await shrinkImage(file);
+          const s = await checkStorage(small.size);
+          if (!s.ok) throw new Error(STORAGE_FULL_MESSAGE);
+          if (s.nearFull) toast.warning(`You've used ${s.pct}% of your ${STORAGE_LIMIT_LABEL} storage.`);
+          const res = await base44.integrations.Core.UploadPublicFile({ file: small });
+          photo_url = res.file_url;
+          extra.size_bytes = small.size;
+        } finally {
+          setUploading(false);
+        }
       }
-      return isEdit ? base44.entities.SitePhoto.update(photo.id, { ...data, photo_url }) : base44.entities.SitePhoto.create({ ...data, photo_url, project_id: projectId });
+      return isEdit ? base44.entities.SitePhoto.update(photo.id, { ...data, photo_url, ...extra }) : base44.entities.SitePhoto.create({ ...data, photo_url, ...extra, project_id: projectId });
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["photos"] }); toast.success(isEdit ? "Photo updated" : "Photo uploaded!"); onClose(); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["photos"] }); qc.invalidateQueries({ queryKey: ["storage-used"] }); toast.success(isEdit ? "Photo updated" : "Photo uploaded!"); onClose(); },
+    onError: (err) => toast.error(err?.message || "The photo couldn't be uploaded."),
   });
 
   const handleFile = (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (!f.type.startsWith("image/")) return toast.error("Please choose a photo.");
+    if (tooBig(f, MAX_PHOTO_MB)) return toast.error(`File is too large. Maximum is ${MAX_PHOTO_MB} MB.`);
     setFile(f);
     setPreview(URL.createObjectURL(f));
   };
