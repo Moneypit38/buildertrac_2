@@ -1,8 +1,7 @@
 // Shared upload rules. Phone photos land at 3-6 MB each; shrinking them before they leave the
 // device keeps storage and upload time down, and nothing on a job site needs full resolution.
 
-export const MAX_PHOTO_MB = 25; // the file picked, before it's shrunk
-export const MAX_DOC_MB = 10; // PDFs and plans, which aren't shrunk
+export const MAX_DOC_MB = 10; // the share-link server ceiling for PDFs and plans
 
 export const tooBig = (file, mb) => !!file && file.size > mb * 1024 * 1024;
 

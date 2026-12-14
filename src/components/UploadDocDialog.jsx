@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import ResponsiveSelect from "../components/ResponsiveSelect";
 import { Textarea } from "@/components/ui/textarea";
-import { shrinkImage, sizeLabel, tooBig, MAX_DOC_MB } from "@/lib/imageUpload";
+import { shrinkImage, sizeLabel } from "@/lib/imageUpload";
 
 export default function UploadDocDialog({ open, onClose, projectId, doc }) {
   const isEdit = !!doc;
@@ -40,10 +40,6 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
   const handleFile = (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (tooBig(f, MAX_DOC_MB)) {
-      e.target.value = "";
-      return toast.error(`That file is too large (${MAX_DOC_MB} MB max).`);
-    }
     setFile(f);
     setForm(fm => ({ ...fm, size: sizeLabel(f.size) }));
   };
@@ -73,7 +69,7 @@ export default function UploadDocDialog({ open, onClose, projectId, doc }) {
           <div>
             <Label>File</Label>
             <Input type="file" onChange={handleFile} />
-            <p className="text-[11px] text-muted-foreground mt-1">Up to {MAX_DOC_MB} MB. Photos are shrunk before upload.</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Photos are shrunk before upload.</p>
           </div>
           <Button type="submit" className="w-full" disabled={mutation.isPending || uploading}>{uploading ? "Uploading file..." : mutation.isPending ? "Saving..." : isEdit ? "Save Changes" : "Upload Document"}</Button>
         </form>

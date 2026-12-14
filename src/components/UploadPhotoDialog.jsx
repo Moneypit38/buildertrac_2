@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Camera } from "lucide-react";
-import { shrinkImage, tooBig, MAX_PHOTO_MB } from "@/lib/imageUpload";
+import { shrinkImage } from "@/lib/imageUpload";
 
 export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
   const isEdit = !!photo;
@@ -37,7 +37,6 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
     const f = e.target.files?.[0];
     if (!f) return;
     if (!f.type.startsWith("image/")) return toast.error("Please choose a photo.");
-    if (tooBig(f, MAX_PHOTO_MB)) return toast.error(`That photo is too large (${MAX_PHOTO_MB} MB max).`);
     setFile(f);
     setPreview(URL.createObjectURL(f));
   };
@@ -58,7 +57,7 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
           <div>
             <Label>Photo</Label>
             <Input type="file" accept="image/*" onChange={handleFile} />
-            <p className="text-[11px] text-muted-foreground mt-1">Shrunk to 1600px before upload. Up to {MAX_PHOTO_MB} MB.</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Shrunk to 1600px before upload.</p>
           </div>
           {preview && <img src={preview} alt="Preview" className="w-full rounded-xl max-h-48 object-cover" />}
           <Button type="submit" className="w-full" disabled={mutation.isPending || uploading}>{uploading ? "Uploading..." : mutation.isPending ? "Saving..." : isEdit ? "Save Changes" : "Upload Photo"}</Button>
