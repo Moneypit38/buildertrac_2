@@ -15,6 +15,10 @@
     "project_id": {
       "type": "string"
     },
+    "size_bytes": {
+      "description": "File size in bytes, used for the per-account storage limit",
+      "type": "number"
+    },
     "title": {
       "type": "string"
     },
