@@ -2,6 +2,8 @@
 // device keeps storage and upload time down, and nothing on a job site needs full resolution.
 
 export const MAX_DOC_MB = 10; // the share-link server ceiling for PDFs and plans
+export const MAX_OWNER_DOC_MB = 25; // documents the account owner uploads in the app
+export const MAX_PHOTO_MB = 10; // photos, checked before they are shrunk
 
 export const tooBig = (file, mb) => !!file && file.size > mb * 1024 * 1024;
 
