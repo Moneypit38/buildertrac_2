@@ -27,6 +27,7 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
         setUploading(true);
         try {
           const small = await shrinkImage(file);
+          if (tooBig(small, MAX_PHOTO_MB)) throw new Error(`This photo is too large (${MAX_PHOTO_MB} MB max) and couldn't be shrunk. Try a different photo.`);
           const s = await checkStorage(small.size);
           if (!s.ok) throw new Error(STORAGE_FULL_MESSAGE);
           if (s.nearFull) toast.warning(`You've used ${s.pct}% of your ${STORAGE_LIMIT_LABEL} storage.`);
@@ -47,7 +48,6 @@ export default function UploadPhotoDialog({ open, onClose, projectId, photo }) {
     const f = e.target.files?.[0];
     if (!f) return;
     if (!f.type.startsWith("image/")) return toast.error("Please choose a photo.");
-    if (tooBig(f, MAX_PHOTO_MB)) return toast.error(`File is too large. Maximum is ${MAX_PHOTO_MB} MB.`);
     setFile(f);
     setPreview(URL.createObjectURL(f));
   };
