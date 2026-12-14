@@ -13,7 +13,7 @@ import ChatHub from "@/components/ChatHub";
 import GuestLogPanel from "@/components/GuestLogPanel";
 import GuestOrderTrac from "@/components/GuestOrderTrac";
 import { safeFileUrl } from "@/lib/safeUrl";
-import { shrinkImage, tooBig, MAX_DOC_MB } from "@/lib/imageUpload";
+import { shrinkImage, tooBig, MAX_DOC_MB, MAX_PHOTO_MB } from "@/lib/imageUpload";
 import { DeleteButton, AddTaskForm, TaskEditor, ProjectEditor, AddProjectForm, PortfolioEditor, AppointmentsPanel, ShareSection } from "@/components/GuestAdminParts";
 
 const STATUSES = ["Not Started", "In Progress", "Pending Approval", "Blocked", "Done"];
@@ -55,6 +55,7 @@ async function adminDo(token, action, extra, okMsg, reload) {
 
 const errorText = {
   file_too_large: "That file is too large (10 MB max).",
+  storage_full: "Storage is full for this account. Ask the account owner to free up space.",
   images_only: "Please choose an image.",
   file_type_not_allowed: "That file type isn't supported.",
   not_allowed: "Your link doesn't allow that.",
@@ -169,6 +170,7 @@ function PhotosPanel({ project, isAdmin, token, reload }) {
     let ok = 0;
     for (const f of files) {
       try {
+        if (tooBig(f, MAX_PHOTO_MB)) throw new Error("file_too_large");
         const small = await shrinkImage(f);
         const b64 = await readAsBase64(small);
         const r = await call(token, "addPhoto", {
