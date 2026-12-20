@@ -27,14 +27,6 @@ export default function TeamMemberGate({ children, action = "use this feature" }
 
   if (!isTeamMember) return children;
 
-  const handleCheckout = () => {
-    if (window.self !== window.top) {
-      alert("Purchasing is only available from the published app. Visit buildertrac.base44.app to purchase.");
-      return;
-    }
-    window.location.href = "https://buildertrac.base44.app";
-  };
-
   return (
     <>
       {/* Clone child and intercept its click */}
@@ -54,26 +46,20 @@ export default function TeamMemberGate({ children, action = "use this feature" }
               </div>
             </div>
             <DialogTitle className="text-xl font-extrabold">
-              Builder<span style={{ color: "#F5A623" }}>T</span>rac Pro
+              Builder<span style={{ color: "#F5A623" }}>T</span>rac
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3 pb-2">
             <div className="flex items-center justify-center gap-1.5 text-muted-foreground text-sm">
               <Lock className="w-3.5 h-3.5 shrink-0" />
-              <span>To {action}, you'll need a full account.</span>
+              <span>Your team role doesn't include permission to {action}.</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Get unlimited projects, portfolios, documents, and team management for a one-time purchase of <strong className="text-foreground">$9.99</strong>.
+              Please ask your account administrator if you need this access.
             </p>
-            <Button className="w-full font-semibold" onClick={handleCheckout}>
-              Get BuilderTrac — $9.99
+            <Button className="w-full font-semibold" onClick={() => setShowPrompt(false)}>
+              OK
             </Button>
-            <button
-              onClick={() => setShowPrompt(false)}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors w-full"
-            >
-              Maybe later
-            </button>
           </div>
         </DialogContent>
       </Dialog>
