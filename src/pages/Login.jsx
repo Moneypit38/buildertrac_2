@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogIn, Mail, Lock, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
+import SocialSignIn from "@/components/SocialSignIn";
 import { safeReturnTo } from "@/lib/authReturnTo";
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -107,6 +108,13 @@ export default function Login() {
           )}
         </Button>
       </form>
+
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">or</span>
+        <div className="h-px flex-1 bg-border" />
+      </div>
+      <SocialSignIn returnTo={safeReturnTo()} onError={setError} />
     </AuthLayout>
   );
 }

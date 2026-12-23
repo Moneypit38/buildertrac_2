@@ -37,9 +37,12 @@ export default function ForgotPassword() {
       }
     >
       {sent ? (
-        <p className="text-sm text-foreground text-center">
-          If an account exists with that email, you'll receive a password reset link shortly.
-        </p>
+        <div className="text-sm text-foreground text-center space-y-2">
+          <p>If an account exists with that email, you'll receive a password reset link shortly.</p>
+          <p className="text-muted-foreground">
+            Don't see it? Check your spam folder. If you signed up with Google or Apple, use those buttons on the log in screen instead.
+          </p>
+        </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
