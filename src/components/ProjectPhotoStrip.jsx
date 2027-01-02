@@ -4,10 +4,11 @@ import { PhotoExpanded } from "./PhotoGrid";
 import FileImage from "@/components/FileImage";
 
 export default function ProjectPhotoStrip({ photos = [], projectName }) {
-  const [selected, setSelected] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
 
   if (!photos.length) return null;
-  const preview = photos.filter(p => p.photo_url).slice(0, 5);
+  const withImage = photos.filter(p => p.photo_url);
+  const preview = withImage.slice(0, 5);
   if (!preview.length) return null;
   const extra = photos.length - preview.length;
 
@@ -24,7 +25,9 @@ export default function ProjectPhotoStrip({ photos = [], projectName }) {
           {preview.map((p, i) => (
             <button
               key={p.id}
-              onClick={() => setSelected(p)}
+              type="button"
+              onClick={() => setSelectedIndex(i)}
+              aria-label={`Open photo ${p.title || ""}`}
               className="relative shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-accent hover:ring-2 hover:ring-primary/50 transition-all active:scale-95"
             >
               <FileImage src={p.photo_url} alt={p.title} className="w-full h-full object-cover" />
@@ -37,8 +40,15 @@ export default function ProjectPhotoStrip({ photos = [], projectName }) {
           )}
         </div>
       </div>
-      {selected && (
-        <PhotoExpanded photo={selected} onClose={() => setSelected(null)} canDelete={false} projectName={projectName} />
+      {selectedIndex !== null && withImage[selectedIndex] && (
+        <PhotoExpanded
+          photos={withImage}
+          index={selectedIndex}
+          onIndexChange={setSelectedIndex}
+          onClose={() => setSelectedIndex(null)}
+          canDelete={false}
+          projectName={projectName}
+        />
       )}
     </>
   );

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Trash2, User, CalendarDays, X, FolderKanban } from "lucide-react";
+import { Trash2, User, CalendarDays, X, FolderKanban, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import FileImage from "@/components/FileImage";
@@ -57,33 +58,82 @@ function PhotoThumbnail({ photo, canDelete, onSelect }) {
   );
 }
 
-export function PhotoExpanded({ photo, onClose, canDelete, projectName }) {
+// Full-screen photo viewer. Rendered straight into the page body so no header, nav bar
+// or animated container can cover it or push it off screen.
+export function PhotoExpanded({ photos, index, onIndexChange, onClose, canDelete, projectName }) {
   const qc = useQueryClient();
+  const photo = photos[index];
+  const hasMany = photos.length > 1;
+
   // Any place a photo is opened (grid, project strip, etc.) clears its alert
   useEffect(() => { markPhotoSeen(photo.id); }, [photo.id]);
+
+  const step = (dir) => onIndexChange((index + dir + photos.length) % photos.length);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft" && hasMany) step(-1);
+      if (e.key === "ArrowRight" && hasMany) step(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const remove = useMutation({
     mutationFn: () => base44.entities.SitePhoto.delete(photo.id),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["photos"] }); toast.success("Photo removed"); onClose(); },
   });
 
-  return (
-    <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={photo.title || "Photo"}
+      className="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
       <div
         className="bg-card border border-border rounded-3xl overflow-hidden max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         <div className="relative">
           {photo.photo_url ? (
-            <FileImage src={photo.photo_url} alt={photo.title} className="w-full object-contain max-h-[55vh]" />
+            <FileImage src={photo.photo_url} alt={photo.title} className="w-full object-contain max-h-[60vh] bg-black" />
           ) : (
             <div className="w-full h-48 flex items-center justify-center bg-accent text-muted-foreground">No image</div>
           )}
-          <button onClick={onClose} className="absolute top-2 right-2 bg-black/50 backdrop-blur rounded-xl p-1.5 text-white hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
+          <button
+            onClick={onClose}
+            aria-label="Close photo"
+            className="absolute top-2 right-2 h-11 w-11 flex items-center justify-center bg-black/60 backdrop-blur rounded-xl text-white hover:text-primary transition-colors"
+          >
+            <X className="w-5 h-5" />
           </button>
+          {hasMany && (
+            <>
+              <button
+                onClick={() => step(-1)}
+                aria-label="Previous photo"
+                className="absolute left-2 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center bg-black/60 backdrop-blur rounded-full text-white hover:text-primary transition-colors"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                onClick={() => step(1)}
+                aria-label="Next photo"
+                className="absolute right-2 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center bg-black/60 backdrop-blur rounded-full text-white hover:text-primary transition-colors"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
         </div>
         <div className="p-4 space-y-2 overflow-y-auto">
-          <h3 className="font-semibold text-base">{photo.title}</h3>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="font-semibold text-base">{photo.title}</h3>
+            {hasMany && <span className="text-xs text-muted-foreground shrink-0 pt-0.5">{index + 1} of {photos.length}</span>}
+          </div>
           {projectName && photo.project_id && (
             <Link to={`/project/${photo.project_id}`} onClick={onClose}
               className="inline-flex items-center gap-1.5 text-xs text-primary font-medium hover:underline w-fit">
@@ -121,16 +171,17 @@ export function PhotoExpanded({ photo, onClose, canDelete, projectName }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
 export default function PhotoGrid({ photos = [], canDelete = true, projects = [] }) {
-  const [selected, setSelected] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
 
   const handleSelect = (photo) => {
     markPhotoSeen(photo.id);
-    setSelected(photo);
+    setSelectedIndex(photos.findIndex(p => p.id === photo.id));
   };
 
   const projectNameFor = (photo) => projects.find(p => p.id === photo.project_id)?.name;
@@ -142,7 +193,16 @@ export default function PhotoGrid({ photos = [], canDelete = true, projects = []
           <PhotoThumbnail key={p.id} photo={p} canDelete={canDelete} onSelect={handleSelect} />
         ))}
       </div>
-      {selected && <PhotoExpanded photo={selected} onClose={() => setSelected(null)} canDelete={canDelete} projectName={projectNameFor(selected)} />}
+      {selectedIndex !== null && photos[selectedIndex] && (
+        <PhotoExpanded
+          photos={photos}
+          index={selectedIndex}
+          onIndexChange={setSelectedIndex}
+          onClose={() => setSelectedIndex(null)}
+          canDelete={canDelete}
+          projectName={projectNameFor(photos[selectedIndex])}
+        />
+      )}
     </>
   );
 }
