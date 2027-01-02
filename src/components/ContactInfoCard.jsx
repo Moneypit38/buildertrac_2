@@ -1,4 +1,5 @@
 import { MapPin, Mail, Phone, ChevronRight, User } from "lucide-react";
+import { getPortfolioContacts } from "@/lib/portfolioContacts";
 
 function ContactRow({ href, icon: Icon, iconBg, label, value, external }) {
   const content = (
@@ -35,62 +36,63 @@ function ContactRow({ href, icon: Icon, iconBg, label, value, external }) {
     <a href={href}
       className="flex items-center gap-3 px-3 py-3 min-h-[56px] rounded-xl hover:bg-accent active:scale-[0.98] transition-all">
       {content}
-  </a>
+    </a>
   );
 }
 
 export default function ContactInfoCard({ portfolio }) {
-  const hasAnything = portfolio.contact_name || portfolio.contact_email || portfolio.contact_phone || portfolio.business_address;
+  const contacts = getPortfolioContacts(portfolio);
+  const hasAnything = contacts.length > 0 || !!portfolio.business_address;
   if (!hasAnything) return null;
-
-  const rows = [];
-  if (portfolio.contact_name) {
-    rows.push(
-      <ContactRow key="name" icon={User} iconBg="bg-primary/15 text-primary" label="Contact" value={portfolio.contact_name} />
-    );
-  }
-  if (portfolio.business_address) {
-    rows.push(
-      <ContactRow key="addr"
-        icon={MapPin}
-        iconBg="bg-orange-500/15 text-orange-500"
-        label="Address"
-        value={portfolio.business_address}
-        href={`https://maps.apple.com/?daddr=${encodeURIComponent(portfolio.business_address)}`}
-        external
-      />
-    );
-  }
-  if (portfolio.contact_email) {
-    rows.push(
-      <ContactRow key="email"
-        icon={Mail}
-        iconBg="bg-blue-500/15 text-blue-500"
-        label="Email"
-        value={portfolio.contact_email}
-        href={`mailto:${portfolio.contact_email}`}
-      />
-    );
-  }
-  if (portfolio.contact_phone) {
-    rows.push(
-      <ContactRow key="phone"
-        icon={Phone}
-        iconBg="bg-green-500/15 text-green-500"
-        label="Phone"
-        value={portfolio.contact_phone}
-        href={`tel:${portfolio.contact_phone.replace(/[^0-9+]/g, "")}`}
-      />
-    );
-  }
 
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1">Client Contact</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1">
+        {contacts.length > 1 ? "Contacts" : "Client Contact"}
+      </p>
       <div className="bg-accent/40 border border-border rounded-2xl overflow-hidden divide-y divide-border">
-        {rows.map((r, i) => (
-          <div key={i}>{r}</div>
+        {contacts.map((c, i) => (
+          <div key={i} className="py-1">
+            {c.name && (
+              <ContactRow
+                icon={User}
+                iconBg="bg-primary/15 text-primary"
+                label={c.role || (i === 0 ? "Main contact" : "Contact")}
+                value={c.name}
+              />
+            )}
+            {c.phone && (
+              <ContactRow
+                icon={Phone}
+                iconBg="bg-green-500/15 text-green-500"
+                label="Phone"
+                value={c.phone}
+                href={`tel:${c.phone.replace(/[^0-9+]/g, "")}`}
+              />
+            )}
+            {c.email && (
+              <ContactRow
+                icon={Mail}
+                iconBg="bg-blue-500/15 text-blue-500"
+                label="Email"
+                value={c.email}
+                href={`mailto:${c.email}`}
+              />
+            )}
+          </div>
         ))}
+        {portfolio.business_address && (
+          <div className="py-1">
+            <ContactRow
+              icon={MapPin}
+              iconBg="bg-orange-500/15 text-orange-500"
+              label="Address"
+              value={portfolio.business_address}
+              href={`https://maps.apple.com/?daddr=${encodeURIComponent(portfolio.business_address)}`}
+              external
+            />
+          </div>
+        )}
       </div>
     </div>
   );

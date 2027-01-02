@@ -9,13 +9,37 @@
       "type": "string"
     },
     "contact_email": {
+      "description": "Main contact's email. Kept in sync with contacts[0] for older views.",
       "type": "string"
     },
     "contact_name": {
+      "description": "Main contact's name. Kept in sync with contacts[0] for older views.",
       "type": "string"
     },
     "contact_phone": {
+      "description": "Main contact's phone. Kept in sync with contacts[0] for older views.",
       "type": "string"
+    },
+    "contacts": {
+      "description": "Client contacts for this portfolio. The first one is the main contact.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      }
     },
     "description": {
       "type": "string"

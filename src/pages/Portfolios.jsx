@@ -24,12 +24,14 @@ import InviteToPortfolioDialog from "../components/InviteToPortfolioDialog";
 import CreateProjectDialog from "../components/CreateProjectDialog";
 import PortfolioMembersDialog from "../components/PortfolioMembersDialog";
 import AssignPortfolioDialog from "../components/AssignPortfolioDialog";
+import PortfolioContactsEditor from "@/components/PortfolioContactsEditor";
+import { getPortfolioContacts, contactsPayload } from "@/lib/portfolioContacts";
 
 
 // ── Create / Edit Portfolio Dialog ──────────────────────────────────────────
 function PortfolioFormDialog({ open, onClose, portfolio }) {
   const isEdit = !!portfolio;
-  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contact_name: portfolio?.contact_name || "", contact_email: portfolio?.contact_email || "", contact_phone: portfolio?.contact_phone || "", business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "", inside_sales_email: portfolio?.inside_sales_email || "" });
+  const [form, setForm] = useState({ name: portfolio?.name || "", description: portfolio?.description || "", icon: portfolio?.icon || "Layers", color: portfolio?.color || "orange", contacts: getPortfolioContacts(portfolio), business_address: portfolio?.business_address || "", logo_url: portfolio?.logo_url || "", inside_sales_name: portfolio?.inside_sales_name || "", inside_sales_phone: portfolio?.inside_sales_phone || "", inside_sales_email: portfolio?.inside_sales_email || "" });
   const [logoUploading, setLogoUploading] = useState(false);
   const qc = useQueryClient();
 
@@ -73,7 +75,7 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
           onSubmit={e => {
             e.preventDefault();
             if (!form.name.trim()) return toast.error("Name required");
-            mutation.mutate(form);
+            mutation.mutate({ ...form, ...contactsPayload(form.contacts) });
           }}
           className="space-y-4"
         >
@@ -118,10 +120,8 @@ function PortfolioFormDialog({ open, onClose, portfolio }) {
           <div className="border-t border-border pt-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Contact Information</p>
             <div className="space-y-3">
-              <div><Label>Contact Name</Label><Input value={form.contact_name} onChange={e => setForm(f => ({ ...f, contact_name: e.target.value }))} placeholder="Jane Smith" /></div>
               <div><Label>Business Address</Label><Input value={form.business_address} onChange={e => setForm(f => ({ ...f, business_address: e.target.value }))} placeholder="123 Main St, Los Angeles, CA" /></div>
-              <div><Label>Email</Label><Input type="email" value={form.contact_email} onChange={e => setForm(f => ({ ...f, contact_email: e.target.value }))} placeholder="jane@company.com" /></div>
-              <div><Label>Phone</Label><Input type="tel" value={form.contact_phone} onChange={e => setForm(f => ({ ...f, contact_phone: e.target.value }))} placeholder="(555) 123-4567" /></div>
+              <PortfolioContactsEditor contacts={form.contacts} onChange={c => setForm(f => ({ ...f, contacts: c }))} />
             </div>
           </div>
           <div className="border-t border-border pt-3">

@@ -202,6 +202,10 @@ Deno.serve(async (req) => {
           portfolio = {
             name: pf.name, description: pf.description || '', contact_name: pf.contact_name || '',
             contact_email: pf.contact_email || '', contact_phone: pf.contact_phone || '',
+            contacts: (Array.isArray(pf.contacts) ? pf.contacts : [])
+              .filter((c: any) => c && (c.name || c.phone || c.email))
+              .slice(0, 20)
+              .map((c: any) => ({ name: c.name || '', role: c.role || '', phone: c.phone || '', email: c.email || '' })),
             business_address: pf.business_address || '',
             inside_sales_name: pf.inside_sales_name || '',
             inside_sales_phone: pf.inside_sales_phone || '',
@@ -334,6 +338,19 @@ Deno.serve(async (req) => {
         if (body.contact_name !== undefined) patch.contact_name = clean(body.contact_name, 120);
         if (body.contact_email !== undefined) patch.contact_email = clean(body.contact_email, 200);
         if (body.contact_phone !== undefined) patch.contact_phone = clean(body.contact_phone, 60);
+        if (body.contacts !== undefined) {
+          const contacts = (Array.isArray(body.contacts) ? body.contacts : []).slice(0, 20)
+            .map((c: any) => ({
+              name: clean(c?.name, 120), role: clean(c?.role, 80),
+              phone: clean(c?.phone, 60), email: clean(c?.email, 200),
+            }))
+            .filter((c: any) => c.name || c.phone || c.email);
+          patch.contacts = contacts;
+          const main = contacts[0] || { name: '', phone: '', email: '' };
+          patch.contact_name = main.name;
+          patch.contact_phone = main.phone;
+          patch.contact_email = main.email;
+        }
         if (body.business_address !== undefined) patch.business_address = clean(body.business_address, 300);
         await db.Portfolio.update(pf.id, patch);
         return json({ ok: true });

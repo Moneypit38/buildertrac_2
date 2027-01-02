@@ -7,6 +7,8 @@ import { Trash2, Pencil, Plus, Loader2, CalendarClock, MapPin, UserPlus, Copy, S
 const smsHref = (url) => `sms:?&body=${encodeURIComponent(`Here's your BuilderTrac link (no account needed): ${url}\n\nIf it opens the BuilderTrac app instead, press and hold the link and choose Open in Safari.`)}`;
 import { toast } from "sonner";
 import DateInput from "@/components/DateInput";
+import PortfolioContactsEditor from "@/components/PortfolioContactsEditor";
+import { getPortfolioContacts, contactsPayload } from "@/lib/portfolioContacts";
 
 // Building blocks used only by project managers on the /g/<token> page.
 
@@ -168,10 +170,10 @@ export function AddProjectForm({ onAdd }) {
 export function PortfolioEditor({ portfolio, onSave }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
-    description: portfolio.description || "", contact_name: portfolio.contact_name || "",
-    contact_email: portfolio.contact_email || "", contact_phone: portfolio.contact_phone || "",
+    description: portfolio.description || "",
     business_address: portfolio.business_address || "",
   });
+  const [contacts, setContacts] = useState(getPortfolioContacts(portfolio));
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   if (!open) {
@@ -184,13 +186,11 @@ export function PortfolioEditor({ portfolio, onSave }) {
   return (
     <div className="bg-accent/40 border border-border rounded-xl p-3 space-y-2">
       <Textarea value={form.description} onChange={set("description")} rows={2} placeholder="Description" className="text-sm" />
-      <Input value={form.contact_name} onChange={set("contact_name")} placeholder="Contact name" className="h-9 text-sm" />
-      <Input type="email" value={form.contact_email} onChange={set("contact_email")} placeholder="Contact email" className="h-9 text-sm" />
-      <Input type="tel" value={form.contact_phone} onChange={set("contact_phone")} placeholder="Contact phone" className="h-9 text-sm" />
       <Input value={form.business_address} onChange={set("business_address")} placeholder="Business address" className="h-9 text-sm" />
+      <PortfolioContactsEditor contacts={contacts} onChange={setContacts} />
       <div className="flex gap-2">
         <Button type="button" size="sm" disabled={busy}
-          onClick={async () => { setBusy(true); const ok = await onSave(form); setBusy(false); if (ok) setOpen(false); }}>
+          onClick={async () => { setBusy(true); const ok = await onSave({ ...form, ...contactsPayload(contacts) }); setBusy(false); if (ok) setOpen(false); }}>
           {busy ? "Saving…" : "Save"}
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
