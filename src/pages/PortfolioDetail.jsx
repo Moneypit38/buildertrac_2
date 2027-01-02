@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FolderKanban, Plus, Pencil, Trash2, UserPlus, Users, Layers } from "lucide-react";
 import PortfolioIcon, { getColor } from "@/components/PortfolioIcon";
 import ContactInfoCard from "@/components/ContactInfoCard";
-import FileImage from "@/components/FileImage";
+import PortfolioPhotoStrip from "@/components/PortfolioPhotoStrip";
 import TeamMemberGate from "@/components/TeamMemberGate";
 import { useClientAccess } from "@/hooks/useClientAccess";
 import { toast } from "sonner";
@@ -156,11 +156,7 @@ export default function PortfolioDetail() {
 
           {/* Photo strip */}
           {pfPhotos.length > 0 && (
-            <div className="flex gap-1.5">
-              {pfPhotos.slice(0, 4).map((ph, i) => (
-                <FileImage key={i} src={ph.photo_url} alt="" className="h-16 w-full flex-1 object-cover rounded-lg" />
-              ))}
-            </div>
+            <PortfolioPhotoStrip photos={pfPhotos} projects={pfProjects} />
           )}
 
           {/* Contact info */}
