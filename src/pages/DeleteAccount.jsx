@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Trash2, AlertTriangle, CheckCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Trash2, AlertTriangle, CheckCircle, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,24 +7,40 @@ import { base44 } from "@/api/base44Client";
 
 export default function DeleteAccount() {
   const [email, setEmail] = useState("");
+  const [user, setUser] = useState(null);
+  const [checking, setChecking] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    base44.auth.me()
+      .then((u) => {
+        setUser(u);
+        setEmail(u?.email || "");
+      })
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false));
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!user || loading) return;
     setLoading(true);
     setError("");
     try {
-      await base44.functions.invoke("sendAppEmail", { action: "account_deletion", email: email.trim() });
+      await base44.functions.invoke("sendAppEmail", { action: "account_deletion" });
       setSubmitted(true);
     } catch (err) {
-      setError(
-        err?.response?.status === 429
-          ? "Too many requests right now. Please try again later or email support@buildertrac.app."
-          : "We couldn't submit your request. Please check the email address and try again."
-      );
+      if (err?.response?.status === 401) {
+        setUser(null);
+      } else {
+        setError(
+          err?.response?.status === 429
+            ? "Too many requests right now. Please try again later or email support@buildertrac.app."
+            : "We couldn't submit your request. Please try again."
+        );
+      }
     }
     setLoading(false);
   };
@@ -42,13 +58,26 @@ export default function DeleteAccount() {
           </p>
         </div>
 
-        {submitted ? (
+        {checking ? (
+          <div className="flex items-center justify-center h-32">
+            <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : submitted ? (
           <div className="bg-card border border-border rounded-xl p-6 text-center space-y-3">
             <CheckCircle className="w-10 h-10 text-green-500 mx-auto" />
             <p className="font-semibold">Request Received</p>
             <p className="text-sm text-muted-foreground">
               We've received your deletion request for <strong>{email}</strong>. Your account and all associated data will be permanently deleted within 30 days.
             </p>
+          </div>
+        ) : !user ? (
+          <div className="bg-card border border-border rounded-xl p-6 space-y-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              Sign in to the account you want deleted, then submit your request.
+            </p>
+            <Button className="w-full" onClick={() => base44.auth.redirectToLogin("/delete-account")}>
+              <LogIn className="w-4 h-4 mr-1" /> Sign in to continue
+            </Button>
           </div>
         ) : (
           <>
@@ -67,10 +96,8 @@ export default function DeleteAccount() {
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  required
-                  className="mt-1"
+                  readOnly
+                  className="mt-1 opacity-80"
                 />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
@@ -78,7 +105,7 @@ export default function DeleteAccount() {
                 type="submit"
                 variant="destructive"
                 className="w-full"
-                disabled={loading || !email.trim()}
+                disabled={loading || !email}
               >
                 {loading ? "Submitting..." : "Request Account Deletion"}
               </Button>

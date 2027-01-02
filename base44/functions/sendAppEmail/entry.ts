@@ -6,7 +6,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 // goes to the app's own support address.
 //
 //   share_invite      -> { token }  (signed-in owner of that link)
-//   account_deletion  -> { email }  (public page, recipient is fixed)
+//   account_deletion  -> {}  (signed-in account only; the address comes from the session)
 
 const SUPPORT_EMAIL = 'support@buildertrac.app';
 const PUBLIC_URL = 'https://mybuildertrac.base44.app';
@@ -37,7 +37,11 @@ export default async function (req: Request): Promise<Response> {
     const action = clean(body.action, 40);
 
     if (action === 'account_deletion') {
-      const email = clean(body.email, 200).toLowerCase();
+      // Only the signed-in account itself can request deletion, so a stranger can't write
+      // requests or trigger mail. The address always comes from the session, never the body.
+      const user = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
+      if (!user) return Response.json({ error: 'unauthorized' }, { status: 401 });
+      const email = clean(user.email, 200).toLowerCase();
       if (!EMAIL_RE.test(email)) return Response.json({ error: 'bad_email' }, { status: 400 });
 
       const db = base44.asServiceRole.entities;
