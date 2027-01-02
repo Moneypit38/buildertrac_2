@@ -105,7 +105,13 @@ export default function Layout() {
 
   return (
     <ViewedContext.Provider value={lastViewedTimes}>
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'hsl(var(--background))', backgroundImage: 'var(--decor-bg, none)', backgroundSize: 'var(--decor-bg-size, 160px 160px)' }}>
+    <div className="min-h-screen flex flex-col relative isolate" style={{ backgroundColor: 'hsl(var(--background))', backgroundImage: 'var(--decor-bg, none)', backgroundSize: 'var(--decor-bg-size, 160px 160px)' }}>
+      {/* Soft theme-colored glow behind the top of the page */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-72 -z-10"
+        style={{ background: "radial-gradient(120% 100% at 50% 0%, hsl(var(--primary) / 0.10), transparent 70%)" }}
+      />
       {/* Header with safe-area top inset */}
       <header
         className="sticky top-0 z-50 bg-card border-b-2 border-primary"

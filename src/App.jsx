@@ -4,6 +4,7 @@ import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import GuestPortal from './pages/GuestPortal';
 import OrderAck from './pages/OrderAck';
 import { ThemeProvider } from 'next-themes'
+import { MotionConfig } from 'framer-motion';
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -99,15 +100,17 @@ function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={true}>
       <ThemeColorProvider>
-        <AuthProvider>
-          <QueryClientProvider client={queryClientInstance}>
-            <Router>
-              <AuthenticatedApp />
-            </Router>
-            <Toaster />
-            <SonnerToaster />
-          </QueryClientProvider>
-        </AuthProvider>
+        <MotionConfig reducedMotion="user">
+          <AuthProvider>
+            <QueryClientProvider client={queryClientInstance}>
+              <Router>
+                <AuthenticatedApp />
+              </Router>
+              <Toaster />
+              <SonnerToaster />
+            </QueryClientProvider>
+          </AuthProvider>
+        </MotionConfig>
       </ThemeColorProvider>
     </ThemeProvider>
   )

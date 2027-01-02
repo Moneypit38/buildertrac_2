@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ClipboardList, MessageSquare, FileText, Camera } from "lucide-react";
 import { useColorTheme } from "@/lib/ThemeContext";
+import AnimatedNumber from "@/components/AnimatedNumber";
 
 const ICONS = [ClipboardList, MessageSquare, FileText, Camera];
 
@@ -19,7 +20,7 @@ export default function StatCards({ stats }) {
           <Wrapper
             key={i}
             to={stat.href}
-            className={`bg-card border border-border border-t-2 rounded-xl p-4 transition-transform hover:scale-[1.02] relative overflow-visible ${stat.href ? "cursor-pointer" : ""}`}
+            className={`bg-card border border-border border-t-2 rounded-xl p-4 transition-transform duration-200 hover:scale-[1.02] active:scale-[0.97] relative overflow-visible ${stat.href ? "cursor-pointer" : ""}`}
             style={{ borderTopColor: accentHex }}
           >
             {hasAlert && (
@@ -33,7 +34,7 @@ export default function StatCards({ stats }) {
               className={`text-3xl font-extrabold font-display ${!hasAlert ? "text-muted-foreground" : ""}`}
               style={hasAlert ? { color: accentHex } : {}}
             >
-              {stat.value}
+              <AnimatedNumber value={stat.value} />
             </div>
             <div className="text-[11px] text-muted-foreground mt-1 uppercase tracking-wider font-medium leading-tight">{stat.label}</div>
           </Wrapper>

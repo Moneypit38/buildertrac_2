@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
@@ -77,7 +78,7 @@ export default function ProjectCard({ project, showPortfolio = true, allTasks, a
 
   return (
     <Link to={to || `/project/${project.id}`}
-      className={`block bg-card border rounded-xl p-4 hover:border-primary/50 transition-all duration-200 ${hasUnseenOverdue ? "border-orange-400/60 border-t-2 border-t-orange-400" : "border-border"}`}>
+      className={`block bg-card border rounded-xl p-4 hover:border-primary/50 active:scale-[0.99] transition-all duration-200 ${hasUnseenOverdue ? "border-orange-400/60 border-t-2 border-t-orange-400" : "border-border"}`}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <h3 className="font-bold text-foreground truncate">{project.name}</h3>
@@ -110,7 +111,12 @@ export default function ProjectCard({ project, showPortfolio = true, allTasks, a
             <span>${(project.budget_spent || 0).toLocaleString()} / ${project.budget_total.toLocaleString()}</span>
           </div>
           <div className="h-1 bg-accent rounded-full overflow-hidden">
-            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${Math.min(100, ((project.budget_spent || 0) / project.budget_total) * 100)}%` }} />
+            <motion.div
+              className="h-full bg-primary rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.min(100, ((project.budget_spent || 0) / project.budget_total) * 100)}%` }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+            />
           </div>
         </div>
       )}
