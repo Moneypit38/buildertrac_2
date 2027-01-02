@@ -8,7 +8,7 @@ import { useSeason } from "@/lib/holiday";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { base44 } from "@/api/base44Client";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { markViewed, getLastViewed } from "../hooks/useLastViewed";
 import { ViewedContext, isUnseenRecent, useSeenIds } from "../lib/viewedContext";
 import SettingsSheet from "./SettingsSheet";
@@ -77,6 +77,12 @@ export default function Layout() {
       return next;
     });
   }, [activeTab]);
+
+  // A detail page opened from a scrolled page (a project opened from a portfolio, for example)
+  // starts at the top instead of at the previous page's scroll position.
+  useEffect(() => {
+    if (isChildRoute) window.scrollTo(0, 0);
+  }, [location.pathname, isChildRoute]);
 
   // Fetch data needed for nav badge counts
   const { data: docs = [] } = useQuery({ queryKey: ["documents"], queryFn: () => base44.entities.Document.list(), staleTime: 60000 });
@@ -168,19 +174,18 @@ export default function Layout() {
             ) : null
           ))}
 
-          {/* Child routes (e.g. /project/:id) — slide in over tabs */}
+          {/* Child routes (e.g. /project/:id) — slide in over tabs.
+              No exit animation here: with an exiting wrapper the next page was mounted inside it and
+              then destroyed and rebuilt, which broke taps on a page opened from another detail page. */}
           {isChildRoute && (
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={location.pathname}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -24 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-              >
-                <Outlet />
-              </motion.div>
-            </AnimatePresence>
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
+            >
+              <Outlet />
+            </motion.div>
           )}
         {!isChildRoute && <SiteFooter />}
       </main>
